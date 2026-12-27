@@ -1,1100 +1,845 @@
 <!DOCTYPE html>
-<html lang="it" class="dark">
+<html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="FinTracker" />
-  <title>FinTracker — Portafoglio Multi-Broker PWA</title>
-
-  <!-- Manifest PWA generato via Data URI per mantenere tutto in un unico file -->
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22FinTracker%20Multi-Broker%22%2C%22short_name%22%3A%22FinTracker%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23020617%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22description%22%3A%22Monitoraggio%20portafoglio%20eToro%20e%20Trade%20Republic%20con%20TradingView%2C%20Finnhub%20e%20Twelve%20Data%22%7D" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-        }
-      }
-    };
-  </script>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- TradingView Advanced Chart Script -->
-  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-
+  <title>Portfolio Tracker PWA</title>
   <style>
-    /* Ottimizzazioni touch e scrollbar pulita per mobile */
-    html, body {
-      background-color: #020617;
-      color: #f8fafc;
-      font-family: 'Inter', system-ui, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
+    :root {
+      --bg: #0b0f17;
+      --card: #141a26;
+      --card-2: #1b2333;
+      --border: #263147;
+      --text: #e6ecf5;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --radius: 14px;
     }
-    .no-scrollbar::-webkit-scrollbar {
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    header h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.2px; }
+    .header-actions { display: flex; gap: 8px; }
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .icon-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn:active { opacity: 0.88; }
+    .btn-secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 { font-size: 0.98rem; margin-bottom: 10px; color: #f1f5f9; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-value { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .search-row { display: flex; gap: 8px; }
+    .search-row input { flex: 1; }
+    .search-row button { width: auto; white-space: nowrap; }
+    .search-results {
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-2);
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .search-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: rgba(59, 130, 246, 0.14); }
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
     }
-    .tab-fade {
-      animation: fadeIn 0.2s ease-out;
+    .badge-etoro { color: #34d399; border-color: rgba(52,211,153,0.35); }
+    .badge-tr { color: #60a5fa; border-color: rgba(96,165,250,0.35); }
+    .asset-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
-    /* Safe area per smartphone con notch/home indicator */
-    .pb-safe {
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+    .asset-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
     }
+    .asset-title { font-weight: 700; font-size: 0.96rem; }
+    .asset-sub { font-size: 0.78rem; color: var(--muted); }
+    .asset-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 10px; font-size: 0.82rem;
+    }
+    .asset-actions {
+      display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(11, 15, 23, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.72rem; cursor: pointer; padding: 4px 0;
+    }
+    .nav-btn.active { color: var(--accent); font-weight: 600; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 460px; padding: 16px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+    .status-bar {
+      font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .news-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .news-item:last-child { border-bottom: none; }
+    .news-item a { color: #93c5fd; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .news-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex justify-center">
+<body>
+  <header>
+    <h1>📊 Portfolio PWA</h1>
+    <div class="header-actions">
+      <button class="icon-btn" id="btnRefreshAll" title="Aggiorna prezzi">⟳ Prezzi</button>
+      <button class="icon-btn" id="btnOpenSettings" title="Impostazioni API">⚙️</button>
+    </div>
+  </header>
 
-  <!-- Cornice stile App Mobile (centrata su desktop, full-width su smartphone) -->
-  <div id="app" class="w-full max-w-md min-h-screen bg-slate-950 flex flex-col relative shadow-2xl border-x border-slate-800/60">
-
-    <!-- HEADER COMPATTO -->
-    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Patrimonio Stimato</span>
-            <span id="mode-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">DEMO</span>
-          </div>
-          <div class="flex items-baseline gap-2 mt-0.5">
-            <h1 id="total-value" class="text-2xl font-bold tracking-tight text-white">€ 0,00</h1>
-            <span id="total-pl" class="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">+0,0%</span>
-          </div>
-        </div>
-
-        <button id="btn-open-settings" title="Impostazioni API e Backup" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-300 border border-slate-700">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-        </button>
+  <main>
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-pane active">
+      <div class="status-bar">
+        <span id="lastUpdateText">Ultimo aggiornamento: mai</span>
+        <span id="assetCountText">0 asset</span>
       </div>
-      <div class="flex items-center justify-between mt-1.5 text-[11px] text-slate-400">
-        <span id="last-update">Ultimo agg.: dati demo</span>
-        <span id="asset-count">0 posizioni</span>
+      <div class="grid-2">
+        <div class="stat-box">
+          <div class="stat-label">Valore Stimato</div>
+          <div class="stat-value" id="totalValue">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">P/L Totale</div>
+          <div class="stat-value" id="totalPL">0.00</div>
+        </div>
       </div>
-    </header>
-
-    <!-- CONTENUTO PRINCIPALE (Tab View) -->
-    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-24 no-scrollbar">
-
-      <!-- ==================== TAB 1: PORTAFOGLIO ==================== -->
-      <section id="tab-portfolio" class="tab-fade space-y-4">
-        <!-- Barra azioni e filtri broker -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            <button data-broker-filter="Tutti" class="broker-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 transition whitespace-nowrap">Tutti</button>
-            <button data-broker-filter="eToro" class="broker-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition whitespace-nowrap">eToro</button>
-            <button data-broker-filter="Trade Republic" class="broker-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition whitespace-nowrap">Trade Republic</button>
-          </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="stat-box">
+          <div class="stat-label">eToro</div>
+          <div class="stat-value" id="valEtoro" style="font-size:1.05rem;">0.00</div>
         </div>
-
-        <!-- Pulsanti rapidi: Aggiorna prezzi e Aggiungi -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-refresh-prices" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] border border-slate-700 text-xs font-semibold text-slate-100 transition">
-            <svg id="refresh-icon" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            Aggiorna prezzi
-          </button>
-          <button id="btn-add-asset" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-xs font-bold text-slate-950 transition shadow-lg shadow-emerald-500/20">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            Nuovo asset
-          </button>
+        <div class="stat-box">
+          <div class="stat-label">Trade Republic</div>
+          <div class="stat-value" id="valTR" style="font-size:1.05rem;">0.00</div>
         </div>
-
-        <!-- Lista posizioni -->
-        <div id="portfolio-list" class="space-y-3"></div>
-      </section>
-
-      <!-- ==================== TAB 2: GRAFICI ==================== -->
-      <section id="tab-charts" class="tab-fade hidden space-y-3">
-        <!-- Selettore asset -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <label for="chart-asset-select" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Asset</label>
-            <select id="chart-asset-select" class="bg-slate-800 border border-slate-700 text-slate-100 text-sm font-semibold rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[70%]"></select>
-          </div>
-
-          <!-- Timeframe selector -->
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Timeframe</span>
-            <div class="flex gap-1.5">
-              <button data-tf="15" class="tf-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">15m</button>
-              <button data-tf="240" class="tf-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">4h</button>
-              <button data-tf="D" class="tf-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition">1D</button>
-            </div>
-          </div>
-
-          <!-- Toggle indicatori -->
-          <div class="space-y-1.5">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Indicatori</span>
-            <div class="flex flex-wrap gap-1.5">
-              <button data-study="MAExp@tv-basicstudies" class="study-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">EMA 50</button>
-              <button data-study="BB@tv-basicstudies" class="study-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700 transition">Bollinger</button>
-              <button data-study="RSI@tv-basicstudies" class="study-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">RSI</button>
-              <button data-study="MACD@tv-basicstudies" class="study-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700 transition">MACD</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Contenitore TradingView Widget -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
-          <div id="tv-chart-container" class="w-full h-[380px]"></div>
-        </div>
-
-        <!-- Pannello riepilogo livelli e indicatori attivi -->
-        <div id="chart-info-panel" class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2"></div>
-      </section>
-
-      <!-- ==================== TAB 3: AZIENDE ==================== -->
-      <section id="tab-companies" class="tab-fade hidden space-y-4">
-        <!-- Selettore asset -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <label for="company-asset-select" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Azienda / Asset</label>
-          <select id="company-asset-select" class="bg-slate-800 border border-slate-700 text-slate-100 text-sm font-semibold rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[65%]"></select>
-        </div>
-
-        <!-- News recenti -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              News recenti
-            </h2>
-            <span id="news-source-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">DEMO</span>
-          </div>
-          <div id="company-news-list" class="space-y-2.5"></div>
-        </div>
-
-        <!-- Prossime trimestrali & Appuntamenti -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              Trimestrali &amp; Appuntamenti
-            </h2>
-            <span id="earnings-source-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">DEMO</span>
-          </div>
-          <div id="company-earnings-list" class="space-y-2"></div>
-        </div>
-
-        <!-- Scenari futuri (Bull / Base / Bear) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">Scenari futuri</h2>
-            <button id="btn-save-scenarios" class="text-xs font-semibold px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 hover:bg-emerald-400 active:scale-95 transition">Salva note</button>
-          </div>
-
-          <div class="space-y-2.5">
-            <div>
-              <label for="scenario-bull" class="block text-[11px] font-semibold text-emerald-400 uppercase tracking-wider mb-1">Bull (Rialzista)</label>
-              <textarea id="scenario-bull" rows="2" placeholder="Driver di crescita, catalyst, target..." class="w-full rounded-xl bg-slate-950 border border-emerald-500/30 p-2.5 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-none"></textarea>
-            </div>
-            <div>
-              <label for="scenario-base" class="block text-[11px] font-semibold text-amber-400 uppercase tracking-wider mb-1">Base (Neutrale)</label>
-              <textarea id="scenario-base" rows="2" placeholder="Attese di mercato, range di consolidamento..." class="w-full rounded-xl bg-slate-950 border border-amber-500/30 p-2.5 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500 resize-none"></textarea>
-            </div>
-            <div>
-              <label for="scenario-bear" class="block text-[11px] font-semibold text-rose-400 uppercase tracking-wider mb-1">Bear (Ribassista)</label>
-              <textarea id="scenario-bear" rows="2" placeholder="Rischi principali, invalidazione tesi, stop..." class="w-full rounded-xl bg-slate-950 border border-rose-500/30 p-2.5 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-rose-500 resize-none"></textarea>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- BOTTOM TAB BAR -->
-    <nav class="fixed bottom-0 w-full max-w-md z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-3 pt-2 pb-safe">
-      <div class="grid grid-cols-3 gap-1">
-        <button data-tab="portfolio" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 transition">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-          </svg>
-          <span class="text-[11px] font-semibold">Portafoglio</span>
-        </button>
-
-        <button data-tab="charts" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
-          </svg>
-          <span class="text-[11px] font-semibold">Grafici</span>
-        </button>
-
-        <button data-tab="companies" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-          </svg>
-          <span class="text-[11px] font-semibold">Aziende</span>
-        </button>
       </div>
-    </nav>
 
-    <!-- ==================== MODALE AGGIUNGI / MODIFICA ASSET ==================== -->
-    <div id="asset-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="w-full max-w-md bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
-        <div class="flex items-center justify-between">
-          <h3 id="asset-modal-title" class="text-base font-bold text-white">Nuovo asset</h3>
-          <button id="btn-close-asset-modal" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
+      <div class="card" style="margin-top:12px;">
+        <h2>Riepilogo rapido</h2>
+        <div id="dashboardList" class="hint">Nessun asset presente. Vai in <strong>Portafoglio</strong> per aggiungerli dalla lista precompilata o tramite ricerca live.</div>
+      </div>
+    </section>
+
+    <!-- PORTAFOGLIO -->
+    <section id="tab-portfolio" class="tab-pane">
+      <div class="card">
+        <h2>Aggiungi Asset</h2>
+
+        <div class="field">
+          <label for="presetSelect">1. Scegli dalla lista precompilata</label>
+          <select id="presetSelect">
+            <option value="">-- Seleziona un titolo, ETF o materia prima --</option>
+          </select>
         </div>
 
-        <form id="asset-form" class="space-y-3">
-          <input type="hidden" id="form-asset-id" />
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Ticker *</label>
-              <input id="form-ticker" required type="text" placeholder="es. NVDA" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Simbolo TradingView</label>
-              <input id="form-tv-symbol" type="text" placeholder="es. NASDAQ:NVDA" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
+        <div class="field">
+          <label for="liveSearchInput">2. Oppure cerca live (Twelve Data / Finnhub)</label>
+          <div class="search-row">
+            <input type="text" id="liveSearchInput" placeholder="Es. Palantir, Rocket Lab, VWCE..." />
+            <button type="button" class="btn btn-secondary" id="btnLiveSearch">Cerca</button>
           </div>
+          <div class="search-results" id="liveSearchResults"></div>
+          <div class="hint" id="searchHint">La ricerca live usa la tua API key di Twelve Data (o Finnhub come fallback).</div>
+        </div>
 
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nome *</label>
-            <input id="form-name" required type="text" placeholder="es. NVIDIA Corp." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="assetSymbol">Ticker (Twelve Data / API)</label>
+            <input type="text" id="assetSymbol" placeholder="es. NVDA, ISAC.L" />
           </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Broker</label>
-              <select id="form-broker" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="eToro">eToro</option>
-                <option value="Trade Republic">Trade Republic</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Categoria</label>
-              <select id="form-category" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="Azioni">Azioni</option>
-                <option value="ETF">ETF</option>
-                <option value="Materie Prime">Materie Prime</option>
-                <option value="Crypto">Crypto</option>
-                <option value="Obbligazioni">Obbligazioni</option>
-              </select>
-            </div>
+          <div class="field">
+            <label for="assetTvSymbol">Simbolo TradingView</label>
+            <input type="text" id="assetTvSymbol" placeholder="es. NASDAQ:NVDA" />
           </div>
+        </div>
 
-          <div class="grid grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Quantità *</label>
-              <input id="form-qty" required type="number" step="any" min="0" placeholder="10" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">PMC (€) *</label>
-              <input id="form-avg-price" required type="number" step="any" min="0" placeholder="100.00" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Prezzo att.</label>
-              <input id="form-cur-price" type="number" step="any" min="0" placeholder="115.00" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="assetName">Nome asset</label>
+            <input type="text" id="assetName" placeholder="es. Nvidia" />
           </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nota operativa / Stop trailing / Target</label>
-            <input id="form-note" type="text" placeholder="es. Stop trailing 128€, TP 160€" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="field">
+            <label for="assetBroker">Broker</label>
+            <select id="assetBroker">
+              <option value="eToro">eToro</option>
+              <option value="Trade Republic">Trade Republic</option>
+              <option value="Altro">Altro</option>
+            </select>
           </div>
+        </div>
 
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
-            Salva posizione
-          </button>
-        </form>
+        <div class="grid-2">
+          <div class="field">
+            <label for="assetQty">Quantità</label>
+            <input type="number" step="any" id="assetQty" placeholder="es. 5" />
+          </div>
+          <div class="field">
+            <label for="assetAvg">Prezzo medio di carico</label>
+            <input type="number" step="any" id="assetAvg" placeholder="es. 120.50" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="assetNotes">Note / Scenari futuri (opzionale)</label>
+          <textarea id="assetNotes" rows="2" placeholder="Target, stop-loss, tesi di investimento..."></textarea>
+        </div>
+
+        <button class="btn" id="btnAddAsset">+ Salva in Portafoglio</button>
+      </div>
+
+      <div class="card">
+        <h2>I tuoi Asset</h2>
+        <div id="portfolioList" class="hint">Nessun asset salvato.</div>
+      </div>
+
+      <div class="card">
+        <h2>Backup locale (JSON)</h2>
+        <div class="grid-2">
+          <button class="btn btn-secondary" id="btnExportJson">Esporta JSON</button>
+          <label class="btn btn-secondary" style="text-align:center; cursor:pointer; display:block;">
+            Importa JSON
+            <input type="file" id="importJsonFile" accept=".json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRAFICI -->
+    <section id="tab-charts" class="tab-pane">
+      <div class="card">
+        <h2>Grafico TradingView</h2>
+        <div class="field">
+          <label for="chartAssetSelect">Seleziona asset</label>
+          <select id="chartAssetSelect">
+            <option value="NASDAQ:NVDA">Nvidia (NASDAQ:NVDA)</option>
+          </select>
+        </div>
+        <div id="tvChartContainer" style="height: 460px; width: 100%; border-radius: 10px; overflow: hidden; background: #0f172a;"></div>
+      </div>
+    </section>
+
+    <!-- AZIENDE / NEWS -->
+    <section id="tab-companies" class="tab-pane">
+      <div class="card">
+        <h2>News & Trimestrali (Finnhub)</h2>
+        <div class="field">
+          <label for="newsAssetSelect">Seleziona titolo</label>
+          <select id="newsAssetSelect"></select>
+        </div>
+        <button class="btn btn-secondary" id="btnLoadCompany">Carica News & Trimestrali</button>
+        <div id="earningsBox" class="hint" style="margin-top:12px;"></div>
+        <div id="newsList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="dashboard"><span>🏠</span>Dashboard</button>
+    <button class="nav-btn" data-tab="portfolio"><span>💼</span>Portafoglio</button>
+    <button class="nav-btn" data-tab="charts"><span>📈</span>Grafici</button>
+    <button class="nav-btn" data-tab="companies"><span>📰</span>Aziende</button>
+  </nav>
+
+  <!-- MODAL SETTINGS -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2 style="margin-bottom:10px;">⚙️ API Key (Solo Locali)</h2>
+      <p class="hint" style="margin-bottom:12px;">Le chiavi restano salvate esclusivamente nel <code>localStorage</code> di questo dispositivo.</p>
+      <div class="field">
+        <label for="keyTwelve">Twelve Data API Key (prezzi & ricerca)</label>
+        <input type="text" id="keyTwelve" placeholder="Incolla la chiave Twelve Data" />
+      </div>
+      <div class="field">
+        <label for="keyFinnhub">Finnhub API Key (news, trimestrali & fallback)</label>
+        <input type="text" id="keyFinnhub" placeholder="Incolla la chiave Finnhub" />
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <button class="btn btn-secondary" id="btnCloseSettings">Chiudi</button>
+        <button class="btn" id="btnSaveSettings">Salva Key</button>
       </div>
     </div>
-
-    <!-- ==================== MODALE IMPOSTAZIONI & BACKUP ==================== -->
-    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="w-full max-w-md bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold text-white">Impostazioni API &amp; Backup</h3>
-          <button id="btn-close-settings" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <div class="space-y-3">
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Inserisci le tue API key gratuite per abilitare dati live. Le chiavi restano salvate solo nel <code class="text-slate-200">localStorage</code> del tuo dispositivo.
-          </p>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Twelve Data API Key (Prezzi live)</label>
-            <input id="setting-twelvedata-key" type="password" placeholder="Incolla chiave Twelve Data..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Finnhub API Key (News &amp; Trimestrali)</label>
-            <input id="setting-finnhub-key" type="password" placeholder="Incolla chiave Finnhub..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <button id="btn-save-settings" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
-            Salva API Keys
-          </button>
-        </div>
-
-        <hr class="border-slate-800" />
-
-        <div class="space-y-2.5">
-          <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Gestione Dati</h4>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="btn-export-json" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">Esporta JSON</button>
-            <label class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 text-center cursor-pointer transition">
-              Importa JSON
-              <input id="input-import-json" type="file" accept=".json" class="hidden" />
-            </label>
-          </div>
-          <button id="btn-reset-demo" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-400 transition">
-            Ripristina dati demo
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white shadow-2xl max-w-[90vw] text-center"></div>
-
   </div>
 
   <script>
-    /**
-     * FinTracker Multi-Broker PWA
-     * Tutto salvato in localStorage con supporto Twelve Data (prezzi), Finnhub (news/trimestrali) e TradingView Widget.
-     */
-    const STORAGE_KEY = 'fintracker_pwa_v1';
-
-    // Dati demo realistici iniziali
-    const DEFAULT_ASSETS = [
+    const PRESET_GROUPS = [
       {
-        id: 'asset-nvda',
-        ticker: 'NVDA',
-        tvSymbol: 'NASDAQ:NVDA',
-        name: 'NVIDIA Corporation',
-        broker: 'eToro',
-        category: 'Azioni',
-        qty: 12,
-        avgPrice: 108.50,
-        currentPrice: 136.20,
-        note: 'Stop trailing 124€ | TP 155€'
+        label: "I tuoi titoli — eToro",
+        items: [
+          { name: "Nvidia", symbol: "NVDA", tv: "NASDAQ:NVDA", broker: "eToro" },
+          { name: "AMD", symbol: "AMD", tv: "NASDAQ:AMD", broker: "eToro" },
+          { name: "SpaceX", symbol: "SPACEX", tv: "NASDAQ:SPACEX", broker: "eToro" },
+          { name: "IonQ", symbol: "IONQ", tv: "NYSE:IONQ", broker: "eToro" },
+          { name: "D-Wave Quantum", symbol: "QBTS", tv: "NYSE:QBTS", broker: "eToro" },
+          { name: "OHB SE", symbol: "OHB.DE", tv: "XETR:OHB", broker: "eToro" },
+          { name: "Alibaba (BABA.RTH)", symbol: "BABA.RTH", tv: "NYSE:BABA", broker: "eToro" },
+          { name: "ASP Isotopes", symbol: "ASPI", tv: "NASDAQ:ASPI", broker: "eToro" },
+          { name: "Global X Uranium ETF", symbol: "URA", tv: "AMEX:URA", broker: "eToro" },
+          { name: "iShares Core MSCI ACWI (ISAC.L)", symbol: "ISAC.L", tv: "LSE:ISAC", broker: "eToro" }
+        ]
       },
       {
-        id: 'asset-amd',
-        ticker: 'AMD',
-        tvSymbol: 'NASDAQ:AMD',
-        name: 'Advanced Micro Devices',
-        broker: 'eToro',
-        category: 'Azioni',
-        qty: 18,
-        avgPrice: 132.00,
-        currentPrice: 125.40,
-        note: 'Monitorare supporto 120€ | RSI scarico'
+        label: "I tuoi titoli — Trade Republic",
+        items: [
+          { name: "Alphabet (Class C)", symbol: "GOOG", tv: "NASDAQ:GOOG", broker: "Trade Republic" },
+          { name: "iShares Core S&P 500 USD Acc", symbol: "CSPX.L", tv: "LSE:CSPX", broker: "Trade Republic" },
+          { name: "iShares MSCI EM Asia USD Acc", symbol: "CEMA.L", tv: "LSE:CEMA", broker: "Trade Republic" },
+          { name: "Amundi Core Stoxx Europe 600 Acc", symbol: "MEUD.L", tv: "LSE:MEUD", broker: "Trade Republic" },
+          { name: "Genomics & Biotechnology USD Acc", symbol: "HEAL.L", tv: "LSE:HEAL", broker: "Trade Republic" },
+          { name: "iShares Global Clean Energy USD Acc", symbol: "INRG.L", tv: "LSE:INRG", broker: "Trade Republic" }
+        ]
       },
       {
-        id: 'asset-isac',
-        ticker: 'ISAC.L',
-        tvSymbol: 'LSE:ISAC',
-        name: 'iShares MSCI ACWI UCITS',
-        broker: 'Trade Republic',
-        category: 'ETF',
-        qty: 45,
-        avgPrice: 74.20,
-        currentPrice: 83.90,
-        note: 'PAC mensile | Orizzonte lungo termine'
+        label: "Azioni & ETF popolari",
+        items: [
+          { name: "Apple", symbol: "AAPL", tv: "NASDAQ:AAPL", broker: "eToro" },
+          { name: "Microsoft", symbol: "MSFT", tv: "NASDAQ:MSFT", broker: "eToro" },
+          { name: "Tesla", symbol: "TSLA", tv: "NASDAQ:TSLA", broker: "eToro" },
+          { name: "Amazon", symbol: "AMZN", tv: "NASDAQ:AMZN", broker: "eToro" },
+          { name: "Meta Platforms", symbol: "META", tv: "NASDAQ:META", broker: "eToro" },
+          { name: "Palantir", symbol: "PLTR", tv: "NASDAQ:PLTR", broker: "eToro" },
+          { name: "Rocket Lab", symbol: "RKLB", tv: "NASDAQ:RKLB", broker: "eToro" },
+          { name: "Semtech", symbol: "SMTC", tv: "NASDAQ:SMTC", broker: "eToro" },
+          { name: "Vanguard FTSE All-World (VWCE)", symbol: "VWCE.DE", tv: "XETR:VWCE", broker: "Trade Republic" },
+          { name: "iShares Core MSCI World (SWDA)", symbol: "SWDA.L", tv: "LSE:SWDA", broker: "Trade Republic" },
+          { name: "Invesco EQQQ Nasdaq-100", symbol: "EQQQ.L", tv: "LSE:EQQQ", broker: "Trade Republic" },
+          { name: "Vanguard S&P 500 (VUSA)", symbol: "VUSA.L", tv: "LSE:VUSA", broker: "Trade Republic" }
+        ]
       },
       {
-        id: 'asset-gold',
-        ticker: 'XAU/USD',
-        tvSymbol: 'OANDA:XAUUSD',
-        name: 'Oro Spot (Gold)',
-        broker: 'Trade Republic',
-        category: 'Materie Prime',
-        qty: 1.5,
-        avgPrice: 2290.00,
-        currentPrice: 2635.00,
-        note: 'Copertura portafoglio | Stop 2510$'
+        label: "Materie Prime principali",
+        items: [
+          { name: "Oro (Gold Spot)", symbol: "XAU/USD", tv: "OANDA:XAUUSD", broker: "eToro" },
+          { name: "Argento (Silver Spot)", symbol: "XAG/USD", tv: "OANDA:XAGUSD", broker: "eToro" },
+          { name: "Petrolio Brent", symbol: "UKOIL", tv: "TVC:UKOIL", broker: "eToro" },
+          { name: "Petrolio WTI", symbol: "USOIL", tv: "TVC:USOIL", broker: "eToro" },
+          { name: "Gas Naturale", symbol: "NG/USD", tv: "NYMEX:NG1!", broker: "eToro" },
+          { name: "Rame (Copper)", symbol: "HG1!", tv: "COMEX:HG1!", broker: "eToro" }
+        ]
       }
     ];
 
-    const DEFAULT_SCENARIOS = {
-      'NVDA': {
-        bull: 'Forte domanda AI data center e ramp-up Blackwell oltre le stime con margini lordi stabili sopra il 73%.',
-        base: 'Crescita normalizzata dei ricavi, consolidamento laterale in attesa dei prossimi guidances trimestrali.',
-        bear: 'Rallentamento CapEx Big Tech o nuove restrizioni export; rischio rottura supporto area 120$.'
-      },
-      'AMD': {
-        bull: 'Accelerazione quote di mercato GPU AI MI325X e ripresa ciclo server EPYC.',
-        base: 'Crescita graduale trainata da data center, segmenti gaming/embedded ancora deboli.',
-        bear: 'Pressione competitiva da NVIDIA e margini sotto le attese nel segmento client.'
-      },
-      'ISAC.L': {
-        bull: 'Atterraggio morbido globale e taglio tassi che sostengono i multipli azionari globali.',
-        base: 'Rendimento medio annuo in linea con lo storico tramite accumulo mensile costante.',
-        bear: 'Ritorno inflazione o shock macro che porta ad un drawdown temporaneo del -15%/-20%.'
-      }
-    };
+    const STORAGE_KEY_ASSETS = "pwa_portfolio_assets_v2";
+    const STORAGE_KEY_KEYS = "pwa_portfolio_apikeys_v2";
 
-    const DEMO_NEWS = {
-      'NVDA': [
-        { headline: 'Domanda per GPU data center ancora elevata nel prossimo trimestre', source: 'Demo Feed', datetime: Math.floor(Date.now() / 1000) - 7200, url: '#' },
-        { headline: 'Analisti confermano outlook positivo su margini software CUDA', source: 'Demo Feed', datetime: Math.floor(Date.now() / 1000) - 86400, url: '#' }
-      ],
-      'AMD': [
-        { headline: 'Nuova partnership cloud per il lancio dei processori EPYC', source: 'Demo Feed', datetime: Math.floor(Date.now() / 1000) - 14400, url: '#' },
-        { headline: 'Settore semiconduttori in attesa dei dati macro USA', source: 'Demo Feed', datetime: Math.floor(Date.now() / 1000) - 172800, url: '#' }
-      ],
-      'DEFAULT': [
-        { headline: 'Aggiornamento settimanale: volatilità moderata sui mercati globali', source: 'Demo Feed', datetime: Math.floor(Date.now() / 1000) - 36000, url: '#' },
-        { headline: 'Inserisci la tua chiave Finnhub in Impostazioni per leggere le news live', source: 'FinTracker', datetime: Math.floor(Date.now() / 1000) - 86400, url: '#' }
-      ]
-    };
-
-    // Stato applicativo
-    let state = {
-      assets: [],
-      scenarios: {},
-      keys: { twelveData: '', finnhub: '' },
-      lastUpdate: null,
-      activeTab: 'portfolio',
-      brokerFilter: 'Tutti',
-      selectedChartAssetId: null,
-      selectedCompanyAssetId: null,
-      chartTimeframe: 'D',
-      chartStudies: ['MAExp@tv-basicstudies', 'RSI@tv-basicstudies']
-    };
-
-    // ==================== PERSISTENZA ====================
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.assets = Array.isArray(parsed.assets) ? parsed.assets : [...DEFAULT_ASSETS];
-          state.scenarios = parsed.scenarios || { ...DEFAULT_SCENARIOS };
-          state.keys = parsed.keys || { twelveData: '', finnhub: '' };
-          state.lastUpdate = parsed.lastUpdate || null;
-        } else {
-          state.assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS));
-          state.scenarios = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
-        }
-      } catch (e) {
-        console.error('Errore lettura localStorage:', e);
-        state.assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS));
-        state.scenarios = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
-      }
-      if (state.assets.length > 0) {
-        state.selectedChartAssetId = state.assets[0].id;
-        state.selectedCompanyAssetId = state.assets[0].id;
-      }
-    }
+    let assets = JSON.parse(localStorage.getItem(STORAGE_KEY_ASSETS) || "[]");
+    let apiKeys = JSON.parse(localStorage.getItem(STORAGE_KEY_KEYS) || '{"twelve":"","finnhub":""}');
+    let lastUpdate = localStorage.getItem("pwa_last_update") || "mai";
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          assets: state.assets,
-          scenarios: state.scenarios,
-          keys: state.keys,
-          lastUpdate: state.lastUpdate
-        }));
-      } catch (e) {
-        console.error('Errore salvataggio localStorage:', e);
-        showToast('Errore salvataggio dati locali', 'error');
-      }
+      localStorage.setItem(STORAGE_KEY_ASSETS, JSON.stringify(assets));
     }
 
-    // ==================== UTILITY UI ====================
-    let toastTimer = null;
-    function showToast(msg, type = 'info') {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl text-xs font-semibold shadow-2xl max-w-[90vw] text-center border transition';
-      if (type === 'error') {
-        el.classList.add('bg-rose-950', 'border-rose-500/50', 'text-rose-200');
-      } else if (type === 'success') {
-        el.classList.add('bg-emerald-950', 'border-emerald-500/50', 'text-emerald-200');
-      } else {
-        el.classList.add('bg-slate-800', 'border-slate-600', 'text-slate-100');
-      }
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
-    }
-
-    function formatEUR(num) {
-      return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(num || 0);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    // ==================== HEADER & PORTFOLIO ====================
-    function updateHeader() {
-      let totalValue = 0;
-      let totalCost = 0;
-      state.assets.forEach(a => {
-        totalValue += (Number(a.qty) * Number(a.currentPrice || a.avgPrice));
-        totalCost += (Number(a.qty) * Number(a.avgPrice));
+    function populatePresetDropdown() {
+      const sel = document.getElementById("presetSelect");
+      PRESET_GROUPS.forEach((grp, gIdx) => {
+        const og = document.createElement("optgroup");
+        og.label = grp.label;
+        grp.items.forEach((item, iIdx) => {
+          const opt = document.createElement("option");
+          opt.value = `${gIdx}:${iIdx}`;
+          opt.textContent = `${item.name} (${item.symbol})`;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
       });
-      const pl = totalValue - totalCost;
-      const plPct = totalCost > 0 ? (pl / totalCost) * 100 : 0;
-
-      document.getElementById('total-value').textContent = formatEUR(totalValue);
-      const plBadge = document.getElementById('total-pl');
-      plBadge.textContent = `${plPct >= 0 ? '+' : ''}${plPct.toFixed(1)}%`;
-      plBadge.className = `text-xs font-semibold px-1.5 py-0.5 rounded-md ${plPct >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`;
-
-      const hasKey = Boolean(state.keys.twelveData || state.keys.finnhub);
-      const modeBadge = document.getElementById('mode-badge');
-      modeBadge.textContent = hasKey ? 'LIVE' : 'DEMO';
-      modeBadge.className = hasKey
-        ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-        : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
-
-      document.getElementById('last-update').textContent = state.lastUpdate
-        ? `Agg.: ${state.lastUpdate}`
-        : 'Ultimo agg.: dati demo';
-      document.getElementById('asset-count').textContent = `${state.assets.length} posizioni`;
     }
 
-    function renderPortfolio() {
-      updateHeader();
-      const container = document.getElementById('portfolio-list');
-      const filtered = state.brokerFilter === 'Tutti'
-        ? state.assets
-        : state.assets.filter(a => a.broker === state.brokerFilter);
+    document.getElementById("presetSelect").addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      const [gIdx, iIdx] = e.target.value.split(":").map(Number);
+      const item = PRESET_GROUPS[gIdx].items[iIdx];
+      document.getElementById("assetName").value = item.name;
+      document.getElementById("assetSymbol").value = item.symbol;
+      document.getElementById("assetTvSymbol").value = item.tv;
+      document.getElementById("assetBroker").value = item.broker;
+    });
 
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-slate-900/60 border border-slate-800 border-dashed rounded-2xl p-6 text-center text-slate-400 text-xs">
-            Nessun asset trovato per questo filtro. Tocca <strong>"Nuovo asset"</strong> per aggiungerlo.
-          </div>`;
-        return;
-      }
+    // Live Search via Twelve Data with Finnhub fallback
+    document.getElementById("btnLiveSearch").addEventListener("click", async () => {
+      const q = document.getElementById("liveSearchInput").value.trim();
+      const box = document.getElementById("liveSearchResults");
+      const hint = document.getElementById("searchHint");
+      if (!q) return;
 
-      container.innerHTML = filtered.map(a => {
-        const curPrice = Number(a.currentPrice || a.avgPrice);
-        const value = Number(a.qty) * curPrice;
-        const cost = Number(a.qty) * Number(a.avgPrice);
-        const plEur = value - cost;
-        const plPct = cost > 0 ? (plEur / cost) * 100 : 0;
-        const isPos = plEur >= 0;
+      box.style.display = "block";
+      box.innerHTML = `<div class="search-item"><span class="asset-sub">Ricerca in corso...</span></div>`;
 
-        return `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-sm font-bold text-white">${escapeHtml(a.ticker)}</span>
-                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(a.broker)}</span>
-                </div>
-                <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(a.name)}</p>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-sm font-bold text-white">${formatEUR(value)}</div>
-                <div class="text-[11px] font-semibold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">
-                  ${isPos ? '+' : ''}${plPct.toFixed(1)}% (${isPos ? '+' : ''}${formatEUR(plEur)})
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 text-[11px] bg-slate-950/60 rounded-xl p-2 border border-slate-800/80">
-              <div>
-                <span class="text-slate-500 block">Quantità</span>
-                <span class="font-semibold text-slate-200">${a.qty}</span>
-              </div>
-              <div>
-                <span class="text-slate-500 block">PMC</span>
-                <span class="font-semibold text-slate-200">€ ${Number(a.avgPrice).toFixed(2)}</span>
-              </div>
-              <div>
-                <span class="text-slate-500 block">Ultimo</span>
-                <span class="font-semibold text-slate-200">€ ${curPrice.toFixed(2)}</span>
-              </div>
-            </div>
-
-            ${a.note ? `<div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">${escapeHtml(a.note)}</div>` : ''}
-
-            <div class="flex items-center justify-end gap-2 pt-0.5">
-              <button onclick="openAssetChart('${a.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-emerald-400 transition">Grafico</button>
-              <button onclick="openEditAsset('${a.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 transition">Modifica</button>
-              <button onclick="deleteAsset('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-400 transition">Elimina</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function populateAssetSelects() {
-      const chartSel = document.getElementById('chart-asset-select');
-      const compSel = document.getElementById('company-asset-select');
-      const options = state.assets.map(a => `<option value="${a.id}">${escapeHtml(a.ticker)} — ${escapeHtml(a.name)}</option>`).join('');
-      chartSel.innerHTML = options || '<option value="">Nessun asset</option>';
-      compSel.innerHTML = options || '<option value="">Nessun asset</option>';
-
-      if (state.selectedChartAssetId && state.assets.some(a => a.id === state.selectedChartAssetId)) {
-        chartSel.value = state.selectedChartAssetId;
-      } else if (state.assets[0]) {
-        state.selectedChartAssetId = state.assets[0].id;
-        chartSel.value = state.selectedChartAssetId;
-      }
-
-      if (state.selectedCompanyAssetId && state.assets.some(a => a.id === state.selectedCompanyAssetId)) {
-        compSel.value = state.selectedCompanyAssetId;
-      } else if (state.assets[0]) {
-        state.selectedCompanyAssetId = state.assets[0].id;
-        compSel.value = state.selectedCompanyAssetId;
-      }
-    }
-
-    // ==================== TWELVE DATA: AGGIORNA PREZZI ====================
-    async function refreshPrices() {
-      if (!state.keys.twelveData) {
-        showToast('Inserisci la chiave Twelve Data in Impostazioni. Resto in modalità Demo.', 'info');
-        return;
-      }
-      const icon = document.getElementById('refresh-icon');
-      icon.classList.add('animate-spin');
-
-      let updatedCount = 0;
+      let results = [];
       try {
-        for (const asset of state.assets) {
-          const url = `https://api.twelvedata.com/price?symbol=${encodeURIComponent(asset.ticker)}&apikey=${encodeURIComponent(state.keys.twelveData)}`;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (data && data.price) {
-            asset.currentPrice = parseFloat(data.price);
-            updatedCount++;
+        if (apiKeys.twelve) {
+          const r = await fetch(`https://api.twelvedata.com/symbol_search?symbol=${encodeURIComponent(q)}&apikey=${encodeURIComponent(apiKeys.twelve)}`);
+          const data = await r.json();
+          if (data && Array.isArray(data.data)) {
+            results = data.data.slice(0, 12).map(d => ({
+              symbol: d.symbol,
+              name: d.instrument_name || d.symbol,
+              exchange: d.exchange || "",
+              tv: d.exchange ? `${d.exchange}:${d.symbol}` : d.symbol
+            }));
           }
+        } else if (apiKeys.finnhub) {
+          const r = await fetch(`https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&token=${encodeURIComponent(apiKeys.finnhub)}`);
+          const data = await r.json();
+          if (data && Array.isArray(data.result)) {
+            results = data.result.slice(0, 12).map(d => ({
+              symbol: d.symbol,
+              name: d.description || d.symbol,
+              exchange: d.type || "",
+              tv: d.symbol
+            }));
+          }
+        } else {
+          box.innerHTML = `<div class="search-item"><span class="asset-sub">Inserisci almeno una API key in ⚙️ Impostazioni per usare la ricerca live.</span></div>`;
+          return;
         }
-        const now = new Date();
-        state.lastUpdate = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-        saveState();
-        renderPortfolio();
-        showToast(`Aggiornati ${updatedCount}/${state.assets.length} prezzi via Twelve Data`, 'success');
-      } catch (e) {
-        console.error(e);
-        showToast('Errore di rete durante aggiornamento prezzi.', 'error');
-      } finally {
-        icon.classList.remove('animate-spin');
-      }
-    }
-
-    // ==================== TAB 2: TRADINGVIEW WIDGET ====================
-    function renderTradingViewChart() {
-      const container = document.getElementById('tv-chart-container');
-      container.innerHTML = '';
-
-      const asset = state.assets.find(a => a.id === state.selectedChartAssetId) || state.assets[0];
-      if (!asset) {
-        container.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400">Aggiungi un asset per visualizzare il grafico.</div>';
+      } catch (err) {
+        box.innerHTML = `<div class="search-item"><span class="asset-sub">Errore di rete durante la ricerca.</span></div>`;
         return;
       }
 
-      const tvSymbol = asset.tvSymbol || asset.ticker;
+      if (!results.length) {
+        box.innerHTML = `<div class="search-item"><span class="asset-sub">Nessun risultato trovato per "${q}".</span></div>`;
+        return;
+      }
 
-      if (typeof TradingView !== 'undefined') {
+      hint.textContent = `Trovati ${results.length} risultati. Tocca un titolo per compilarlo.`;
+      box.innerHTML = "";
+      results.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "search-item";
+        div.innerHTML = `
+          <div>
+            <strong>${item.symbol}</strong>
+            <div class="asset-sub">${item.name}</div>
+          </div>
+          <span class="badge">${item.exchange || "API"}</span>
+        `;
+        div.addEventListener("click", () => {
+          document.getElementById("assetSymbol").value = item.symbol;
+          document.getElementById("assetName").value = item.name;
+          document.getElementById("assetTvSymbol").value = item.tv;
+          box.style.display = "none";
+        });
+        box.appendChild(div);
+      });
+    });
+
+    // Add Asset
+    document.getElementById("btnAddAsset").addEventListener("click", () => {
+      const symbol = document.getElementById("assetSymbol").value.trim().toUpperCase();
+      const tv = document.getElementById("assetTvSymbol").value.trim() || symbol;
+      const name = document.getElementById("assetName").value.trim() || symbol;
+      const broker = document.getElementById("assetBroker").value;
+      const qty = parseFloat(document.getElementById("assetQty").value) || 0;
+      const avg = parseFloat(document.getElementById("assetAvg").value) || 0;
+      const notes = document.getElementById("assetNotes").value.trim();
+
+      if (!symbol) return alert("Inserisci un ticker valido.");
+
+      assets.push({
+        id: Date.now().toString(36),
+        symbol, tv, name, broker, qty, avg, notes,
+        price: avg || 0
+      });
+      saveState();
+      renderAll();
+
+      document.getElementById("presetSelect").value = "";
+      document.getElementById("assetSymbol").value = "";
+      document.getElementById("assetTvSymbol").value = "";
+      document.getElementById("assetName").value = "";
+      document.getElementById("assetQty").value = "";
+      document.getElementById("assetAvg").value = "";
+      document.getElementById("assetNotes").value = "";
+    });
+
+    function deleteAsset(id) {
+      if (!confirm("Rimuovere questo asset?")) return;
+      assets = assets.filter(a => a.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // Refresh Prices via Twelve Data (fallback Finnhub)
+    document.getElementById("btnRefreshAll").addEventListener("click", async () => {
+      if (!assets.length) return alert("Aggiungi prima almeno un asset.");
+      if (!apiKeys.twelve && !apiKeys.finnhub) {
+        return alert("Inserisci la API key di Twelve Data o Finnhub in ⚙️ Impostazioni.");
+      }
+
+      const btn = document.getElementById("btnRefreshAll");
+      btn.textContent = "Aggiorno...";
+
+      for (let a of assets) {
+        try {
+          let newPrice = null;
+          if (apiKeys.twelve) {
+            const r = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(a.symbol)}&apikey=${encodeURIComponent(apiKeys.twelve)}`);
+            const d = await r.json();
+            if (d && d.price && !isNaN(parseFloat(d.price))) newPrice = parseFloat(d.price);
+          }
+          if (newPrice === null && apiKeys.finnhub) {
+            const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(a.symbol)}&token=${encodeURIComponent(apiKeys.finnhub)}`);
+            const d = await r.json();
+            if (d && d.c && d.c > 0) newPrice = parseFloat(d.c);
+          }
+          if (newPrice !== null) a.price = newPrice;
+        } catch (e) { /* keep old price */ }
+      }
+
+      lastUpdate = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+      localStorage.setItem("pwa_last_update", lastUpdate);
+      saveState();
+      renderAll();
+      btn.textContent = "⟳ Prezzi";
+    });
+
+    function renderAll() {
+      document.getElementById("lastUpdateText").textContent = `Ultimo aggiornamento: ${lastUpdate}`;
+      document.getElementById("assetCountText").textContent = `${assets.length} asset`;
+
+      let totVal = 0, totCost = 0, etoroVal = 0, trVal = 0;
+      assets.forEach(a => {
+        const val = (a.price || 0) * (a.qty || 0);
+        const cost = (a.avg || 0) * (a.qty || 0);
+        totVal += val;
+        totCost += cost;
+        if (a.broker === "eToro") etoroVal += val;
+        if (a.broker === "Trade Republic") trVal += val;
+      });
+      const pl = totVal - totCost;
+      const plPct = totCost > 0 ? (pl / totCost) * 100 : 0;
+
+      document.getElementById("totalValue").textContent = totVal.toFixed(2);
+      const plEl = document.getElementById("totalPL");
+      plEl.textContent = `${pl >= 0 ? "+" : ""}${pl.toFixed(2)} (${plPct.toFixed(1)}%)`;
+      plEl.className = "stat-value " + (pl >= 0 ? "pos" : "neg");
+      document.getElementById("valEtoro").textContent = etoroVal.toFixed(2);
+      document.getElementById("valTR").textContent = trVal.toFixed(2);
+
+      // Dashboard list
+      const dash = document.getElementById("dashboardList");
+      if (!assets.length) {
+        dash.innerHTML = `<span class="hint">Nessun asset presente. Vai in <strong>Portafoglio</strong> per aggiungerli.</span>`;
+      } else {
+        dash.innerHTML = assets.map(a => {
+          const val = (a.price || 0) * (a.qty || 0);
+          const itemPL = ((a.price || 0) - (a.avg || 0)) * (a.qty || 0);
+          return `<div class="search-item" style="cursor:default;">
+            <div>
+              <strong>${a.symbol}</strong> <span class="badge ${a.broker === 'eToro' ? 'badge-etoro' : 'badge-tr'}">${a.broker}</span>
+              <div class="asset-sub">${a.name} • ${a.qty} pz</div>
+            </div>
+            <div style="text-align:right;">
+              <div><strong>${val.toFixed(2)}</strong></div>
+              <div class="${itemPL >= 0 ? 'pos' : 'neg'}" style="font-size:0.78rem;">${itemPL >= 0 ? '+' : ''}${itemPL.toFixed(2)}</div>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      // Portfolio list
+      const pList = document.getElementById("portfolioList");
+      if (!assets.length) {
+        pList.innerHTML = `<span class="hint">Nessun asset salvato.</span>`;
+      } else {
+        pList.innerHTML = assets.map(a => {
+          const itemPL = ((a.price || 0) - (a.avg || 0)) * (a.qty || 0);
+          return `<div class="asset-item">
+            <div class="asset-top">
+              <div>
+                <div class="asset-title">${a.name} (${a.symbol})</div>
+                <div class="asset-sub">TV: ${a.tv} • Broker: <strong>${a.broker}</strong></div>
+              </div>
+              <span class="badge ${a.broker === 'eToro' ? 'badge-etoro' : 'badge-tr'}">${a.broker}</span>
+            </div>
+            <div class="asset-metrics">
+              <div><span class="asset-sub">Q.tà</span><br><strong>${a.qty}</strong></div>
+              <div><span class="asset-sub">PMC</span><br><strong>${(a.avg || 0).toFixed(2)}</strong></div>
+              <div><span class="asset-sub">Prezzo / P/L</span><br><strong class="${itemPL >= 0 ? 'pos' : 'neg'}">${(a.price || 0).toFixed(2)}</strong></div>
+            </div>
+            ${a.notes ? `<div class="hint" style="margin-top:8px;">📝 ${a.notes}</div>` : ""}
+            <div class="asset-actions">
+              <button class="btn-danger" onclick="deleteAsset('${a.id}')">Elimina</button>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      // Sync dropdowns for Charts & News
+      const chartSel = document.getElementById("chartAssetSelect");
+      const newsSel = document.getElementById("newsAssetSelect");
+      const currentChart = chartSel.value;
+      const currentNews = newsSel.value;
+
+      chartSel.innerHTML = assets.length
+        ? assets.map(a => `<option value="${a.tv}">${a.name} (${a.tv})</option>`).join("")
+        : `<option value="NASDAQ:NVDA">Nvidia (NASDAQ:NVDA)</option>`;
+      if ([...chartSel.options].some(o => o.value === currentChart)) chartSel.value = currentChart;
+
+      newsSel.innerHTML = assets.length
+        ? assets.map(a => `<option value="${a.symbol}">${a.name} (${a.symbol})</option>`).join("")
+        : `<option value="NVDA">Nvidia (NVDA)</option>`;
+      if ([...newsSel.options].some(o => o.value === currentNews)) newsSel.value = currentNews;
+    }
+
+    // TradingView Widget
+    function loadTradingView(symbol) {
+      const container = document.getElementById("tvChartContainer");
+      container.innerHTML = "";
+      const script = document.createElement("script");
+      script.src = "https://s3.tradingview.com/tv.js";
+      script.onload = () => {
         new TradingView.widget({
           autosize: true,
-          symbol: tvSymbol,
-          interval: state.chartTimeframe,
-          timezone: 'Europe/Rome',
-          theme: 'dark',
-          style: '1',
-          locale: 'it',
-          toolbar_bg: '#0f172a',
-          enable_publishing: false,
-          hide_side_toolbar: true,
-          allow_symbol_change: false,
-          studies: state.chartStudies,
-          container_id: 'tv-chart-container'
+          symbol: symbol || "NASDAQ:NVDA",
+          interval: "D",
+          timezone: "Europe/Rome",
+          theme: "dark",
+          style: "1",
+          locale: "it",
+          container_id: "tvChartContainer",
+          studies: ["MASimple@tv-basicstudies", "MAExp@tv-basicstudies"]
         });
-      } else {
-        container.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400 p-4 text-center">Caricamento widget TradingView non riuscito (controlla connessione internet).</div>';
-      }
-
-      const studyNames = {
-        'MAExp@tv-basicstudies': 'EMA 50',
-        'BB@tv-basicstudies': 'Bollinger',
-        'RSI@tv-basicstudies': 'RSI',
-        'MACD@tv-basicstudies': 'MACD'
       };
-      const activeNames = state.chartStudies.map(s => studyNames[s] || s).join(', ') || 'Nessuno';
-
-      document.getElementById('chart-info-panel').innerHTML = `
-        <div class="flex items-center justify-between text-xs">
-          <span class="text-slate-400">Simbolo: <strong class="text-white">${escapeHtml(tvSymbol)}</strong></span>
-          <span class="text-slate-400">TF: <strong class="text-emerald-400">${state.chartTimeframe === '240' ? '4h' : state.chartTimeframe === '15' ? '15m' : '1D'}</strong></span>
-        </div>
-        <div class="text-xs text-slate-400">Indicatori attivi: <span class="text-slate-200 font-medium">${activeNames}</span></div>
-        ${asset.note ? `<div class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2">${escapeHtml(asset.note)}</div>` : ''}
-      `;
+      container.appendChild(script);
     }
+    document.getElementById("chartAssetSelect").addEventListener("change", (e) => loadTradingView(e.target.value));
 
-    // ==================== TAB 3: AZIENDE (FINNHUB) ====================
-    async function renderCompanyTab() {
-      const asset = state.assets.find(a => a.id === state.selectedCompanyAssetId) || state.assets[0];
-      const newsList = document.getElementById('company-news-list');
-      const earningsList = document.getElementById('company-earnings-list');
-      const newsBadge = document.getElementById('news-source-badge');
-      const earningsBadge = document.getElementById('earnings-source-badge');
-
-      if (!asset) {
-        newsList.innerHTML = '<p class="text-xs text-slate-400">Nessun asset selezionato.</p>';
-        earningsList.innerHTML = '<p class="text-xs text-slate-400">Nessun asset selezionato.</p>';
+    // Finnhub News & Earnings
+    document.getElementById("btnLoadCompany").addEventListener("click", async () => {
+      const sym = document.getElementById("newsAssetSelect").value;
+      const earningsBox = document.getElementById("earningsBox");
+      const newsList = document.getElementById("newsList");
+      if (!apiKeys.finnhub) {
+        earningsBox.textContent = "Inserisci la API key di Finnhub in ⚙️ Impostazioni.";
         return;
       }
 
-      // Carica scenari salvati
-      const sc = state.scenarios[asset.ticker] || { bull: '', base: '', bear: '' };
-      document.getElementById('scenario-bull').value = sc.bull || '';
-      document.getElementById('scenario-base').value = sc.base || '';
-      document.getElementById('scenario-bear').value = sc.bear || '';
+      earningsBox.textContent = "Caricamento in corso...";
+      newsList.innerHTML = "";
 
-      const finnhubKey = state.keys.finnhub;
       const today = new Date();
-      const fromNews = new Date(today.getTime() - 14 * 86400000).toISOString().split('T')[0];
-      const toToday = today.toISOString().split('T')[0];
-      const toEarnings = new Date(today.getTime() + 60 * 86400000).toISOString().split('T')[0];
+      const from = new Date(today.getTime() - 14 * 86400000).toISOString().split("T")[0];
+      const to = today.toISOString().split("T")[0];
+      const future = new Date(today.getTime() + 90 * 86400000).toISOString().split("T")[0];
 
-      // 1. News recenti
-      if (finnhubKey) {
-        newsList.innerHTML = '<p class="text-xs text-slate-400">Caricamento news da Finnhub...</p>';
-        try {
-          const url = `https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(asset.ticker)}&from=${fromNews}&to=${toToday}&token=${encodeURIComponent(finnhubKey)}`;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            newsBadge.textContent = 'LIVE';
-            newsBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-            newsList.innerHTML = data.slice(0, 5).map(n => `
-              <a href="${escapeHtml(n.url)}" target="_blank" rel="noopener" class="block bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-2.5 transition">
-                <p class="text-xs font-semibold text-slate-100 leading-snug">${escapeHtml(n.headline)}</p>
-                <div class="flex items-center justify-between mt-1.5 text-[10px] text-slate-400">
-                  <span>${escapeHtml(n.source)}</span>
-                  <span>${new Date(n.datetime * 1000).toLocaleDateString('it-IT')}</span>
-                </div>
-              </a>
-            `).join('');
-          } else {
-            throw new Error('Nessuna news');
-          }
-        } catch (e) {
-          renderDemoNews(asset.ticker, newsList, newsBadge);
-        }
-      } else {
-        renderDemoNews(asset.ticker, newsList, newsBadge);
-      }
+      try {
+        const [nRes, eRes] = await Promise.all([
+          fetch(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(sym)}&from=${from}&to=${to}&token=${encodeURIComponent(apiKeys.finnhub)}`),
+          fetch(`https://finnhub.io/api/v1/calendar/earnings?symbol=${encodeURIComponent(sym)}&from=${to}&to=${future}&token=${encodeURIComponent(apiKeys.finnhub)}`)
+        ]);
+        const news = await nRes.json();
+        const earn = await eRes.json();
 
-      // 2. Trimestrali & Appuntamenti
-      if (finnhubKey) {
-        earningsList.innerHTML = '<p class="text-xs text-slate-400">Caricamento trimestrali...</p>';
-        try {
-          const url = `https://finnhub.io/api/v1/calendar/earnings?symbol=${encodeURIComponent(asset.ticker)}&from=${toToday}&to=${toEarnings}&token=${encodeURIComponent(finnhubKey)}`;
-          const res = await fetch(url);
-          const data = await res.json();
-          const list = data && Array.isArray(data.earningsCalendar) ? data.earningsCalendar : [];
-          if (list.length > 0) {
-            earningsBadge.textContent = 'LIVE';
-            earningsBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-            earningsList.innerHTML = list.slice(0, 3).map(item => `
-              <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-xs">
-                <div>
-                  <span class="font-bold text-amber-400">${escapeHtml(item.date)}</span>
-                  <span class="text-slate-400 ml-1">Q${item.quarter || ''} ${item.year || ''}</span>
-                </div>
-                <span class="text-slate-300 font-medium">EPS stima: ${item.epsEstimate ?? 'n/d'}</span>
-              </div>
-            `).join('');
-          } else {
-            throw new Error('Nessuna trimestrale');
-          }
-        } catch (e) {
-          renderDemoEarnings(asset.ticker, earningsList, earningsBadge);
-        }
-      } else {
-        renderDemoEarnings(asset.ticker, earningsList, earningsBadge);
-      }
-    }
-
-    function renderDemoNews(ticker, container, badge) {
-      badge.textContent = 'DEMO';
-      badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
-      const items = DEMO_NEWS[ticker] || DEMO_NEWS['DEFAULT'];
-      container.innerHTML = items.map(n => `
-        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-          <p class="text-xs font-semibold text-slate-100 leading-snug">${escapeHtml(n.headline)}</p>
-          <div class="flex items-center justify-between mt-1.5 text-[10px] text-slate-400">
-            <span>${escapeHtml(n.source)}</span>
-            <span>${new Date(n.datetime * 1000).toLocaleDateString('it-IT')}</span>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderDemoEarnings(ticker, container, badge) {
-      badge.textContent = 'DEMO';
-      badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
-      container.innerHTML = `
-        <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-xs">
-          <div>
-            <span class="font-bold text-amber-400">Prossima Trimestrale (${escapeHtml(ticker)})</span>
-            <span class="block text-[10px] text-slate-400 mt-0.5">Data indicativa — collega Finnhub per calendario esatto</span>
-          </div>
-          <span class="text-slate-300 font-semibold">Q4</span>
-        </div>`;
-    }
-
-    // ==================== NAVIGAZIONE & AZIONI GLOBALI ====================
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      ['portfolio', 'charts', 'companies'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-      });
-      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = active
-          ? 'nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 transition'
-          : 'nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition';
-      });
-      populateAssetSelects();
-      if (tabName === 'charts') renderTradingViewChart();
-      if (tabName === 'companies') renderCompanyTab();
-    }
-
-    window.openAssetChart = function (id) {
-      state.selectedChartAssetId = id;
-      switchTab('charts');
-    };
-
-    window.openEditAsset = function (id) {
-      const a = state.assets.find(x => x.id === id);
-      if (!a) return;
-      document.getElementById('asset-modal-title').textContent = 'Modifica asset';
-      document.getElementById('form-asset-id').value = a.id;
-      document.getElementById('form-ticker').value = a.ticker;
-      document.getElementById('form-tv-symbol').value = a.tvSymbol || '';
-      document.getElementById('form-name').value = a.name;
-      document.getElementById('form-broker').value = a.broker;
-      document.getElementById('form-category').value = a.category || 'Azioni';
-      document.getElementById('form-qty').value = a.qty;
-      document.getElementById('form-avg-price').value = a.avgPrice;
-      document.getElementById('form-cur-price').value = a.currentPrice || a.avgPrice;
-      document.getElementById('form-note').value = a.note || '';
-      document.getElementById('asset-modal').classList.remove('hidden');
-    };
-
-    window.deleteAsset = function (id) {
-      const a = state.assets.find(x => x.id === id);
-      if (!a) return;
-      state.assets = state.assets.filter(x => x.id !== id);
-      saveState();
-      renderPortfolio();
-      populateAssetSelects();
-      showToast(`Rimosso ${a.ticker} dal portafoglio`, 'info');
-    };
-
-    // ==================== EVENT LISTENERS ====================
-    function initEvents() {
-      // Bottom tab bar
-      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      // Filtri broker
-      document.querySelectorAll('.broker-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.brokerFilter = btn.dataset.brokerFilter;
-          document.querySelectorAll('.broker-filter-btn').forEach(b => {
-            const active = b.dataset.brokerFilter === state.brokerFilter;
-            b.className = active
-              ? 'broker-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 transition whitespace-nowrap'
-              : 'broker-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition whitespace-nowrap';
-          });
-          renderPortfolio();
-        });
-      });
-
-      // Aggiorna prezzi
-      document.getElementById('btn-refresh-prices').addEventListener('click', refreshPrices);
-
-      // Modale Nuovo Asset
-      document.getElementById('btn-add-asset').addEventListener('click', () => {
-        document.getElementById('asset-modal-title').textContent = 'Nuovo asset';
-        document.getElementById('asset-form').reset();
-        document.getElementById('form-asset-id').value = '';
-        document.getElementById('asset-modal').classList.remove('hidden');
-      });
-      document.getElementById('btn-close-asset-modal').addEventListener('click', () => {
-        document.getElementById('asset-modal').classList.add('hidden');
-      });
-      document.getElementById('asset-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('form-asset-id').value;
-        const ticker = document.getElementById('form-ticker').value.trim().toUpperCase();
-        const tvSymbol = document.getElementById('form-tv-symbol').value.trim().toUpperCase() || ticker;
-        const name = document.getElementById('form-name').value.trim();
-        const broker = document.getElementById('form-broker').value;
-        const category = document.getElementById('form-category').value;
-        const qty = parseFloat(document.getElementById('form-qty').value) || 0;
-        const avgPrice = parseFloat(document.getElementById('form-avg-price').value) || 0;
-        const curInput = parseFloat(document.getElementById('form-cur-price').value);
-        const currentPrice = !isNaN(curInput) && curInput > 0 ? curInput : avgPrice;
-        const note = document.getElementById('form-note').value.trim();
-
-        if (id) {
-          const idx = state.assets.findIndex(a => a.id === id);
-          if (idx !== -1) state.assets[idx] = { id, ticker, tvSymbol, name, broker, category, qty, avgPrice, currentPrice, note };
-          showToast(`${ticker} aggiornato`, 'success');
+        if (earn && earn.earningsCalendar && earn.earningsCalendar.length) {
+          const e0 = earn.earningsCalendar[0];
+          earningsBox.innerHTML = `📅 Prossima trimestrale stimata: <strong>${e0.date}</strong> (EPS stimato: ${e0.epsEstimate ?? "n/d"})`;
         } else {
-          state.assets.push({ id: 'asset-' + Date.now(), ticker, tvSymbol, name, broker, category, qty, avgPrice, currentPrice, note });
-          showToast(`${ticker} aggiunto al portafoglio`, 'success');
+          earningsBox.textContent = "Nessuna trimestrale nei prossimi 90 giorni trovata su Finnhub.";
         }
-        saveState();
-        renderPortfolio();
-        populateAssetSelects();
-        document.getElementById('asset-modal').classList.add('hidden');
-      });
 
-      // Grafici: select asset, timeframe, indicatori
-      document.getElementById('chart-asset-select').addEventListener('change', (e) => {
-        state.selectedChartAssetId = e.target.value;
-        renderTradingViewChart();
-      });
-      document.querySelectorAll('.tf-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.chartTimeframe = btn.dataset.tf;
-          document.querySelectorAll('.tf-btn').forEach(b => {
-            const active = b.dataset.tf === state.chartTimeframe;
-            b.className = active
-              ? 'tf-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition'
-              : 'tf-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition';
-          });
-          renderTradingViewChart();
-        });
-      });
-      document.querySelectorAll('.study-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const s = btn.dataset.study;
-          if (state.chartStudies.includes(s)) {
-            state.chartStudies = state.chartStudies.filter(x => x !== s);
-            btn.className = 'study-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700 transition';
-          } else {
-            state.chartStudies.push(s);
-            btn.className = 'study-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
-          }
-          renderTradingViewChart();
-        });
-      });
-
-      // Tab Aziende
-      document.getElementById('company-asset-select').addEventListener('change', (e) => {
-        state.selectedCompanyAssetId = e.target.value;
-        renderCompanyTab();
-      });
-      document.getElementById('btn-save-scenarios').addEventListener('click', () => {
-        const asset = state.assets.find(a => a.id === state.selectedCompanyAssetId);
-        if (!asset) return;
-        state.scenarios[asset.ticker] = {
-          bull: document.getElementById('scenario-bull').value.trim(),
-          base: document.getElementById('scenario-base').value.trim(),
-          bear: document.getElementById('scenario-bear').value.trim()
-        };
-        saveState();
-        showToast(`Scenari salvati per ${asset.ticker}`, 'success');
-      });
-
-      // Impostazioni & Backup
-      document.getElementById('btn-open-settings').addEventListener('click', () => {
-        document.getElementById('setting-twelvedata-key').value = state.keys.twelveData || '';
-        document.getElementById('setting-finnhub-key').value = state.keys.finnhub || '';
-        document.getElementById('settings-modal').classList.remove('hidden');
-      });
-      document.getElementById('btn-close-settings').addEventListener('click', () => {
-        document.getElementById('settings-modal').classList.add('hidden');
-      });
-      document.getElementById('btn-save-settings').addEventListener('click', () => {
-        state.keys.twelveData = document.getElementById('setting-twelvedata-key').value.trim();
-        state.keys.finnhub = document.getElementById('setting-finnhub-key').value.trim();
-        saveState();
-        updateHeader();
-        document.getElementById('settings-modal').classList.add('hidden');
-        showToast('API Keys salvate in locale', 'success');
-        if (state.activeTab === 'companies') renderCompanyTab();
-      });
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ assets: state.assets, scenarios: state.scenarios }, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `fintracker-backup-${new Date().toISOString().split('T')[0]}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Backup JSON esportato', 'success');
-      });
-      document.getElementById('input-import-json').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            if (Array.isArray(parsed.assets)) state.assets = parsed.assets;
-            if (parsed.scenarios) state.scenarios = parsed.scenarios;
-            saveState();
-            renderPortfolio();
-            populateAssetSelects();
-            showToast('Backup importato con successo', 'success');
-            document.getElementById('settings-modal').classList.add('hidden');
-          } catch (err) {
-            showToast('File JSON non valido', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-      document.getElementById('btn-reset-demo').addEventListener('click', () => {
-        state.assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS));
-        state.scenarios = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
-        state.lastUpdate = null;
-        saveState();
-        renderPortfolio();
-        populateAssetSelects();
-        document.getElementById('settings-modal').classList.add('hidden');
-        showToast('Dati demo ripristinati', 'info');
-      });
-    }
-
-    // Avvio app
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      initEvents();
-      renderPortfolio();
-      populateAssetSelects();
+        if (Array.isArray(news) && news.length) {
+          newsList.innerHTML = news.slice(0, 8).map(n => `
+            <div class="news-item">
+              <a href="${n.url}" target="_blank" rel="noopener">${n.headline}</a>
+              <div class="news-meta">${n.source} • ${new Date(n.datetime * 1000).toLocaleDateString("it-IT")}</div>
+            </div>
+          `).join("");
+        } else {
+          newsList.innerHTML = `<div class="hint">Nessuna news recente trovata per ${sym}.</div>`;
+        }
+      } catch (err) {
+        earningsBox.textContent = "Errore nel caricamento dati da Finnhub.";
+      }
     });
+
+    // Export / Import JSON
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(assets, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "portfolio-backup.json";
+      a.click();
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed)) {
+            assets = parsed;
+            saveState();
+            renderAll();
+            alert("Backup importato con successo!");
+          }
+        } catch {
+          alert("File JSON non valido.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Settings Modal
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("btnOpenSettings").addEventListener("click", () => {
+      document.getElementById("keyTwelve").value = apiKeys.twelve || "";
+      document.getElementById("keyFinnhub").value = apiKeys.finnhub || "";
+      settingsModal.classList.add("open");
+    });
+    document.getElementById("btnCloseSettings").addEventListener("click", () => settingsModal.classList.remove("open"));
+    document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      apiKeys = {
+        twelve: document.getElementById("keyTwelve").value.trim(),
+        finnhub: document.getElementById("keyFinnhub").value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY_KEYS, JSON.stringify(apiKeys));
+      settingsModal.classList.remove("open");
+    });
+
+    // Navigation Tabs
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById(`tab-${tab}`).classList.add("active");
+        if (tab === "charts") loadTradingView(document.getElementById("chartAssetSelect").value);
+      });
+    });
+
+    // Init
+    populatePresetDropdown();
+    renderAll();
   </script>
 </body>
 </html>
