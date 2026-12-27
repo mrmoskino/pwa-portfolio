@@ -3,23 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Portfolio Tracker PWA</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #141a26;
-      --card-2: #1b2333;
-      --border: #263147;
-      --text: #e6ecf5;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --border: #253047;
+      --text: #f1f5f9;
       --muted: #8b9bb4;
       --accent: #3b82f6;
-      --accent-hover: #2563eb;
       --green: #10b981;
       --red: #ef4444;
-      --yellow: #f59e0b;
+      --amber: #f59e0b;
       --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -31,78 +30,74 @@
       line-height: 1.45;
     }
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 15, 23, 0.92);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between;
     }
-    header h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.2px; }
+    header h1 { font-size: 1.02rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .header-actions { display: flex; gap: 8px; }
-    button, select, input, textarea {
-      font-family: inherit;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
+    button, select, input, textarea { font-family: inherit; font-size: 0.92rem; color: var(--text); }
     .icon-btn {
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 7px 11px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
     }
     .btn {
       background: var(--accent);
       border: none;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       font-weight: 600;
       cursor: pointer;
       width: 100%;
     }
-    .btn:active { opacity: 0.88; }
-    .btn-secondary {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-    }
+    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; width: auto; border-radius: 8px; }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
+      background: rgba(239, 68, 68, 0.14);
       border: 1px solid rgba(239, 68, 68, 0.35);
       color: #fca5a5;
       padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
     main { max-width: 760px; margin: 0 auto; padding: 14px; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 12px;
     }
-    .card h2 { font-size: 0.98rem; margin-bottom: 10px; color: #f1f5f9; }
+    .card h2 { font-size: 0.96rem; margin-bottom: 10px; color: #f8fafc; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat-box {
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
     }
-    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .stat-value { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-value { font-size: 1.18rem; font-weight: 700; margin-top: 3px; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
+    .warn { color: var(--amber); }
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 11px;
@@ -118,7 +113,7 @@
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--card-2);
+      background: var(--surface-2);
       display: none;
     }
     .search-item {
@@ -131,42 +126,47 @@
       gap: 8px;
     }
     .search-item:last-child { border-bottom: none; }
-    .search-item:hover { background: rgba(59, 130, 246, 0.14); }
+    .search-item:active { background: rgba(59, 130, 246, 0.16); }
     .badge {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       padding: 2px 7px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--muted);
+      white-space: nowrap;
     }
     .badge-etoro { color: #34d399; border-color: rgba(52,211,153,0.35); }
     .badge-tr { color: #60a5fa; border-color: rgba(96,165,250,0.35); }
-    .asset-item {
-      background: var(--card-2);
+    .badge-err { color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+    .asset-row {
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
     }
-    .asset-top {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
-    }
+    .asset-row:active { border-color: var(--accent); }
+    .asset-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .asset-title { font-weight: 700; font-size: 0.96rem; }
-    .asset-sub { font-size: 0.78rem; color: var(--muted); }
-    .asset-metrics {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin-top: 10px; font-size: 0.82rem;
+    .asset-sub { font-size: 0.76rem; color: var(--muted); }
+    .asset-actions { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; }
+    .status-bar {
+      font-size: 0.76rem; color: var(--muted); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .asset-actions {
-      display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end;
-    }
+    .news-item { border-bottom: 1px solid var(--border); padding: 11px 0; }
+    .news-item:last-child { border-bottom: none; }
+    .news-item a { color: #93c5fd; text-decoration: none; font-weight: 600; font-size: 0.9rem; display: block; }
+    .news-meta { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(11, 15, 23, 0.96);
-      backdrop-filter: blur(10px);
+      background: rgba(9, 13, 22, 0.96);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(3, 1fr);
       padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     }
     .nav-btn {
@@ -176,35 +176,28 @@
     }
     .nav-btn.active { color: var(--accent); font-weight: 600; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--card); border: 1px solid var(--border);
+      background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; width: 100%; max-width: 460px; padding: 16px;
       max-height: 90vh; overflow-y: auto;
     }
     .hint { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
-    .status-bar {
-      font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
+    .back-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; gap: 8px;
     }
-    .news-item {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
-    }
-    .news-item:last-child { border-bottom: none; }
-    .news-item a { color: #93c5fd; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-    .news-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
   <header>
-    <h1>📊 Portfolio PWA</h1>
+    <h1>📊 Portfolio Tracker</h1>
     <div class="header-actions">
-      <button class="icon-btn" id="btnRefreshAll" title="Aggiorna prezzi">⟳ Prezzi</button>
-      <button class="icon-btn" id="btnOpenSettings" title="Impostazioni API">⚙️</button>
+      <button class="icon-btn" id="btnRefreshAll">⟳ Prezzi</button>
+      <button class="icon-btn" id="btnOpenSettings">⚙️</button>
     </div>
   </header>
 
@@ -212,7 +205,7 @@
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="tab-pane active">
       <div class="status-bar">
-        <span id="lastUpdateText">Ultimo aggiornamento: mai</span>
+        <span id="lastUpdateText">Ultimo agg.: mai</span>
         <span id="assetCountText">0 asset</span>
       </div>
       <div class="grid-2">
@@ -237,39 +230,38 @@
       </div>
 
       <div class="card" style="margin-top:12px;">
-        <h2>Riepilogo rapido</h2>
-        <div id="dashboardList" class="hint">Nessun asset presente. Vai in <strong>Portafoglio</strong> per aggiungerli dalla lista precompilata o tramite ricerca live.</div>
+        <h2>I tuoi asset (tocca per grafico & news)</h2>
+        <div id="dashboardList" class="hint">Nessun asset presente. Vai in <strong>Portafoglio</strong> per aggiungerne.</div>
       </div>
     </section>
 
-    <!-- PORTAFOGLIO -->
+    <!-- PORTAFOGLIO (GESTIONE + AGGIUNTA) -->
     <section id="tab-portfolio" class="tab-pane">
       <div class="card">
-        <h2>Aggiungi Asset</h2>
+        <h2 id="formTitle">Aggiungi Asset</h2>
 
         <div class="field">
-          <label for="presetSelect">1. Scegli dalla lista precompilata</label>
+          <label for="presetSelect">1. Lista precompilata</label>
           <select id="presetSelect">
             <option value="">-- Seleziona un titolo, ETF o materia prima --</option>
           </select>
         </div>
 
         <div class="field">
-          <label for="liveSearchInput">2. Oppure cerca live (Twelve Data / Finnhub)</label>
+          <label for="liveSearchInput">2. Oppure ricerca live (Twelve Data / Finnhub)</label>
           <div class="search-row">
             <input type="text" id="liveSearchInput" placeholder="Es. Palantir, Rocket Lab, VWCE..." />
             <button type="button" class="btn btn-secondary" id="btnLiveSearch">Cerca</button>
           </div>
           <div class="search-results" id="liveSearchResults"></div>
-          <div class="hint" id="searchHint">La ricerca live usa la tua API key di Twelve Data (o Finnhub come fallback).</div>
         </div>
 
         <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
 
         <div class="grid-2">
           <div class="field">
-            <label for="assetSymbol">Ticker (Twelve Data / API)</label>
-            <input type="text" id="assetSymbol" placeholder="es. NVDA, ISAC.L" />
+            <label for="assetSymbol">Ticker API (Twelve Data)</label>
+            <input type="text" id="assetSymbol" placeholder="es. NVDA, CSPX.L" />
           </div>
           <div class="field">
             <label for="assetTvSymbol">Simbolo TradingView</label>
@@ -292,32 +284,40 @@
           </div>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="field">
             <label for="assetQty">Quantità</label>
-            <input type="number" step="any" id="assetQty" placeholder="es. 5" />
+            <input type="number" step="any" id="assetQty" placeholder="5" />
           </div>
           <div class="field">
-            <label for="assetAvg">Prezzo medio di carico</label>
-            <input type="number" step="any" id="assetAvg" placeholder="es. 120.50" />
+            <label for="assetAvg">Prezzo medio</label>
+            <input type="number" step="any" id="assetAvg" placeholder="120.5" />
+          </div>
+          <div class="field">
+            <label for="assetPriceManual">Prezzo attuale</label>
+            <input type="number" step="any" id="assetPriceManual" placeholder="opz." />
           </div>
         </div>
 
         <div class="field">
-          <label for="assetNotes">Note / Scenari futuri (opzionale)</label>
-          <textarea id="assetNotes" rows="2" placeholder="Target, stop-loss, tesi di investimento..."></textarea>
+          <label for="assetNotes">Note / Scenari futuri</label>
+          <textarea id="assetNotes" rows="2" placeholder="Target, stop-loss, tesi..."></textarea>
         </div>
 
-        <button class="btn" id="btnAddAsset">+ Salva in Portafoglio</button>
+        <input type="hidden" id="editingAssetId" value="" />
+        <div class="grid-2">
+          <button class="btn" id="btnAddAsset">+ Salva Asset</button>
+          <button class="btn btn-secondary" id="btnCancelEdit" style="display:none;">Annulla</button>
+        </div>
       </div>
 
       <div class="card">
-        <h2>I tuoi Asset</h2>
+        <h2>Gestisci Portafoglio</h2>
         <div id="portfolioList" class="hint">Nessun asset salvato.</div>
       </div>
 
       <div class="card">
-        <h2>Backup locale (JSON)</h2>
+        <h2>Backup Locale (JSON)</h2>
         <div class="grid-2">
           <button class="btn btn-secondary" id="btnExportJson">Esporta JSON</button>
           <label class="btn btn-secondary" style="text-align:center; cursor:pointer; display:block;">
@@ -328,55 +328,84 @@
       </div>
     </section>
 
-    <!-- GRAFICI -->
+    <!-- GRAFICI GENERICI -->
     <section id="tab-charts" class="tab-pane">
       <div class="card">
         <h2>Grafico TradingView</h2>
         <div class="field">
           <label for="chartAssetSelect">Seleziona asset</label>
-          <select id="chartAssetSelect">
-            <option value="NASDAQ:NVDA">Nvidia (NASDAQ:NVDA)</option>
-          </select>
+          <select id="chartAssetSelect"></select>
         </div>
-        <div id="tvChartContainer" style="height: 460px; width: 100%; border-radius: 10px; overflow: hidden; background: #0f172a;"></div>
+        <div id="tvGlobalContainer" style="height: 440px; width: 100%; border-radius: 10px; overflow: hidden;"></div>
       </div>
     </section>
 
-    <!-- AZIENDE / NEWS -->
-    <section id="tab-companies" class="tab-pane">
+    <!-- SCHEDA DETTAGLIO ASSET (Grafico + Scroll Notizie) -->
+    <section id="tab-detail" class="tab-pane">
+      <div class="back-bar">
+        <button class="btn btn-secondary btn-sm" id="btnBackFromDetail">← Indietro</button>
+        <span id="detailBrokerBadge" class="badge"></span>
+      </div>
+
       <div class="card">
-        <h2>News & Trimestrali (Finnhub)</h2>
-        <div class="field">
-          <label for="newsAssetSelect">Seleziona titolo</label>
-          <select id="newsAssetSelect"></select>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <h2 id="detailName" style="margin-bottom:2px; font-size:1.15rem;">—</h2>
+            <div class="asset-sub" id="detailTickerSub">—</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="detailPrice" style="font-size:1.25rem; font-weight:700;">—</div>
+            <div id="detailPL" style="font-size:0.82rem;">—</div>
+          </div>
         </div>
-        <button class="btn btn-secondary" id="btnLoadCompany">Carica News & Trimestrali</button>
-        <div id="earningsBox" class="hint" style="margin-top:12px;"></div>
-        <div id="newsList" style="margin-top:10px;"></div>
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="stat-box" style="padding:8px;">
+            <div class="stat-label">Quantità</div>
+            <div id="detailQty" style="font-weight:700; margin-top:2px;">—</div>
+          </div>
+          <div class="stat-box" style="padding:8px;">
+            <div class="stat-label">PMC</div>
+            <div id="detailAvg" style="font-weight:700; margin-top:2px;">—</div>
+          </div>
+          <div class="stat-box" style="padding:8px;">
+            <div class="stat-label">Valore</div>
+            <div id="detailVal" style="font-weight:700; margin-top:2px;">—</div>
+          </div>
+        </div>
+        <div id="detailNotes" class="hint" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Grafico (EMA / SMA)</h2>
+        <div id="tvDetailContainer" style="height: 360px; width: 100%; border-radius: 10px; overflow: hidden;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Trimestrali & Ultime Notizie</h2>
+        <div id="detailEarnings" class="hint" style="margin-bottom:10px;">Caricamento dati...</div>
+        <div id="detailNews"></div>
       </div>
     </section>
   </main>
 
-  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="dashboard"><span>🏠</span>Dashboard</button>
     <button class="nav-btn" data-tab="portfolio"><span>💼</span>Portafoglio</button>
     <button class="nav-btn" data-tab="charts"><span>📈</span>Grafici</button>
-    <button class="nav-btn" data-tab="companies"><span>📰</span>Aziende</button>
   </nav>
 
-  <!-- MODAL SETTINGS -->
+  <!-- MODAL IMPOSTAZIONI API -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h2 style="margin-bottom:10px;">⚙️ API Key (Solo Locali)</h2>
-      <p class="hint" style="margin-bottom:12px;">Le chiavi restano salvate esclusivamente nel <code>localStorage</code> di questo dispositivo.</p>
+      <h2 style="margin-bottom:8px;">⚙️ API Key (Locali)</h2>
+      <p class="hint" style="margin-bottom:12px;">Salvate solo nel <code>localStorage</code> di questo telefono.</p>
       <div class="field">
-        <label for="keyTwelve">Twelve Data API Key (prezzi & ricerca)</label>
-        <input type="text" id="keyTwelve" placeholder="Incolla la chiave Twelve Data" />
+        <label for="keyTwelve">Twelve Data API Key</label>
+        <input type="text" id="keyTwelve" placeholder="Incolla chiave Twelve Data" />
       </div>
       <div class="field">
-        <label for="keyFinnhub">Finnhub API Key (news, trimestrali & fallback)</label>
-        <input type="text" id="keyFinnhub" placeholder="Incolla la chiave Finnhub" />
+        <label for="keyFinnhub">Finnhub API Key</label>
+        <input type="text" id="keyFinnhub" placeholder="Incolla chiave Finnhub" />
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <button class="btn btn-secondary" id="btnCloseSettings">Chiudi</button>
@@ -399,7 +428,7 @@
           { name: "Alibaba (BABA.RTH)", symbol: "BABA.RTH", tv: "NYSE:BABA", broker: "eToro" },
           { name: "ASP Isotopes", symbol: "ASPI", tv: "NASDAQ:ASPI", broker: "eToro" },
           { name: "Global X Uranium ETF", symbol: "URA", tv: "AMEX:URA", broker: "eToro" },
-          { name: "iShares Core MSCI ACWI (ISAC.L)", symbol: "ISAC.L", tv: "LSE:ISAC", broker: "eToro" }
+          { name: "iShares Core MSCI ACWI", symbol: "ISAC.L", tv: "LSE:ISAC", broker: "eToro" }
         ]
       },
       {
@@ -409,7 +438,7 @@
           { name: "iShares Core S&P 500 USD Acc", symbol: "CSPX.L", tv: "LSE:CSPX", broker: "Trade Republic" },
           { name: "iShares MSCI EM Asia USD Acc", symbol: "CEMA.L", tv: "LSE:CEMA", broker: "Trade Republic" },
           { name: "Amundi Core Stoxx Europe 600 Acc", symbol: "MEUD.L", tv: "LSE:MEUD", broker: "Trade Republic" },
-          { name: "Genomics & Biotechnology USD Acc", symbol: "HEAL.L", tv: "LSE:HEAL", broker: "Trade Republic" },
+          { name: "Genomics & Biotech USD Acc", symbol: "HEAL.L", tv: "LSE:HEAL", broker: "Trade Republic" },
           { name: "iShares Global Clean Energy USD Acc", symbol: "INRG.L", tv: "LSE:INRG", broker: "Trade Republic" }
         ]
       },
@@ -424,14 +453,14 @@
           { name: "Palantir", symbol: "PLTR", tv: "NASDAQ:PLTR", broker: "eToro" },
           { name: "Rocket Lab", symbol: "RKLB", tv: "NASDAQ:RKLB", broker: "eToro" },
           { name: "Semtech", symbol: "SMTC", tv: "NASDAQ:SMTC", broker: "eToro" },
-          { name: "Vanguard FTSE All-World (VWCE)", symbol: "VWCE.DE", tv: "XETR:VWCE", broker: "Trade Republic" },
-          { name: "iShares Core MSCI World (SWDA)", symbol: "SWDA.L", tv: "LSE:SWDA", broker: "Trade Republic" },
+          { name: "Vanguard FTSE All-World", symbol: "VWCE.DE", tv: "XETR:VWCE", broker: "Trade Republic" },
+          { name: "iShares Core MSCI World", symbol: "SWDA.L", tv: "LSE:SWDA", broker: "Trade Republic" },
           { name: "Invesco EQQQ Nasdaq-100", symbol: "EQQQ.L", tv: "LSE:EQQQ", broker: "Trade Republic" },
-          { name: "Vanguard S&P 500 (VUSA)", symbol: "VUSA.L", tv: "LSE:VUSA", broker: "Trade Republic" }
+          { name: "Vanguard S&P 500", symbol: "VUSA.L", tv: "LSE:VUSA", broker: "Trade Republic" }
         ]
       },
       {
-        label: "Materie Prime principali",
+        label: "Materie Prime",
         items: [
           { name: "Oro (Gold Spot)", symbol: "XAU/USD", tv: "OANDA:XAUUSD", broker: "eToro" },
           { name: "Argento (Silver Spot)", symbol: "XAG/USD", tv: "OANDA:XAGUSD", broker: "eToro" },
@@ -443,18 +472,20 @@
       }
     ];
 
-    const STORAGE_KEY_ASSETS = "pwa_portfolio_assets_v2";
-    const STORAGE_KEY_KEYS = "pwa_portfolio_apikeys_v2";
+    const STORAGE_ASSETS = "pwa_portfolio_assets_v2";
+    const STORAGE_KEYS = "pwa_portfolio_apikeys_v2";
+    const STORAGE_LAST_DATE = "pwa_last_update_date";
+    const STORAGE_LAST_TIME = "pwa_last_update";
 
-    let assets = JSON.parse(localStorage.getItem(STORAGE_KEY_ASSETS) || "[]");
-    let apiKeys = JSON.parse(localStorage.getItem(STORAGE_KEY_KEYS) || '{"twelve":"","finnhub":""}');
-    let lastUpdate = localStorage.getItem("pwa_last_update") || "mai";
+    let assets = JSON.parse(localStorage.getItem(STORAGE_ASSETS) || "[]");
+    let apiKeys = JSON.parse(localStorage.getItem(STORAGE_KEYS) || '{"twelve":"","finnhub":""}');
+    let lastUpdate = localStorage.getItem(STORAGE_LAST_TIME) || "mai";
+    let previousTab = "dashboard";
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY_ASSETS, JSON.stringify(assets));
-    }
+    function saveAssets() { localStorage.setItem(STORAGE_ASSETS, JSON.stringify(assets)); }
+    function getTodayStr() { return new Date().toISOString().split("T")[0]; }
 
-    function populatePresetDropdown() {
+    function populatePresets() {
       const sel = document.getElementById("presetSelect");
       PRESET_GROUPS.forEach((grp, gIdx) => {
         const og = document.createElement("optgroup");
@@ -479,66 +510,54 @@
       document.getElementById("assetBroker").value = item.broker;
     });
 
-    // Live Search via Twelve Data with Finnhub fallback
+    // Live Search
     document.getElementById("btnLiveSearch").addEventListener("click", async () => {
       const q = document.getElementById("liveSearchInput").value.trim();
       const box = document.getElementById("liveSearchResults");
-      const hint = document.getElementById("searchHint");
       if (!q) return;
-
       box.style.display = "block";
       box.innerHTML = `<div class="search-item"><span class="asset-sub">Ricerca in corso...</span></div>`;
-
       let results = [];
       try {
         if (apiKeys.twelve) {
           const r = await fetch(`https://api.twelvedata.com/symbol_search?symbol=${encodeURIComponent(q)}&apikey=${encodeURIComponent(apiKeys.twelve)}`);
-          const data = await r.json();
-          if (data && Array.isArray(data.data)) {
-            results = data.data.slice(0, 12).map(d => ({
-              symbol: d.symbol,
-              name: d.instrument_name || d.symbol,
-              exchange: d.exchange || "",
-              tv: d.exchange ? `${d.exchange}:${d.symbol}` : d.symbol
+          const d = await r.json();
+          if (d && Array.isArray(d.data)) {
+            results = d.data.slice(0, 12).map(x => ({
+              symbol: x.symbol,
+              name: x.instrument_name || x.symbol,
+              exchange: x.exchange || "",
+              tv: x.exchange ? `${x.exchange}:${x.symbol}` : x.symbol
             }));
           }
         } else if (apiKeys.finnhub) {
           const r = await fetch(`https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&token=${encodeURIComponent(apiKeys.finnhub)}`);
-          const data = await r.json();
-          if (data && Array.isArray(data.result)) {
-            results = data.result.slice(0, 12).map(d => ({
-              symbol: d.symbol,
-              name: d.description || d.symbol,
-              exchange: d.type || "",
-              tv: d.symbol
+          const d = await r.json();
+          if (d && Array.isArray(d.result)) {
+            results = d.result.slice(0, 12).map(x => ({
+              symbol: x.symbol,
+              name: x.description || x.symbol,
+              exchange: x.type || "",
+              tv: x.symbol
             }));
           }
         } else {
-          box.innerHTML = `<div class="search-item"><span class="asset-sub">Inserisci almeno una API key in ⚙️ Impostazioni per usare la ricerca live.</span></div>`;
+          box.innerHTML = `<div class="search-item"><span class="asset-sub">Inserisci almeno una API key in ⚙️.</span></div>`;
           return;
         }
-      } catch (err) {
-        box.innerHTML = `<div class="search-item"><span class="asset-sub">Errore di rete durante la ricerca.</span></div>`;
+      } catch {
+        box.innerHTML = `<div class="search-item"><span class="asset-sub">Errore di rete.</span></div>`;
         return;
       }
-
       if (!results.length) {
-        box.innerHTML = `<div class="search-item"><span class="asset-sub">Nessun risultato trovato per "${q}".</span></div>`;
+        box.innerHTML = `<div class="search-item"><span class="asset-sub">Nessun risultato per "${q}".</span></div>`;
         return;
       }
-
-      hint.textContent = `Trovati ${results.length} risultati. Tocca un titolo per compilarlo.`;
       box.innerHTML = "";
       results.forEach(item => {
         const div = document.createElement("div");
         div.className = "search-item";
-        div.innerHTML = `
-          <div>
-            <strong>${item.symbol}</strong>
-            <div class="asset-sub">${item.name}</div>
-          </div>
-          <span class="badge">${item.exchange || "API"}</span>
-        `;
+        div.innerHTML = `<div><strong>${item.symbol}</strong><div class="asset-sub">${item.name}</div></div><span class="badge">${item.exchange || "API"}</span>`;
         div.addEventListener("click", () => {
           document.getElementById("assetSymbol").value = item.symbol;
           document.getElementById("assetName").value = item.name;
@@ -549,86 +568,151 @@
       });
     });
 
-    // Add Asset
+    // Save / Edit Asset
+    function resetForm() {
+      document.getElementById("editingAssetId").value = "";
+      document.getElementById("formTitle").textContent = "Aggiungi Asset";
+      document.getElementById("btnAddAsset").textContent = "+ Salva Asset";
+      document.getElementById("btnCancelEdit").style.display = "none";
+      ["presetSelect", "assetSymbol", "assetTvSymbol", "assetName", "assetQty", "assetAvg", "assetPriceManual", "assetNotes"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+    }
+
+    document.getElementById("btnCancelEdit").addEventListener("click", resetForm);
+
     document.getElementById("btnAddAsset").addEventListener("click", () => {
       const symbol = document.getElementById("assetSymbol").value.trim().toUpperCase();
+      if (!symbol) return alert("Inserisci un ticker.");
       const tv = document.getElementById("assetTvSymbol").value.trim() || symbol;
       const name = document.getElementById("assetName").value.trim() || symbol;
       const broker = document.getElementById("assetBroker").value;
       const qty = parseFloat(document.getElementById("assetQty").value) || 0;
       const avg = parseFloat(document.getElementById("assetAvg").value) || 0;
+      const manualPrice = parseFloat(document.getElementById("assetPriceManual").value);
       const notes = document.getElementById("assetNotes").value.trim();
+      const editId = document.getElementById("editingAssetId").value;
 
-      if (!symbol) return alert("Inserisci un ticker valido.");
-
-      assets.push({
-        id: Date.now().toString(36),
-        symbol, tv, name, broker, qty, avg, notes,
-        price: avg || 0
-      });
-      saveState();
+      if (editId) {
+        const idx = assets.findIndex(a => a.id === editId);
+        if (idx !== -1) {
+          assets[idx] = {
+            ...assets[idx],
+            symbol, tv, name, broker, qty, avg, notes,
+            price: !isNaN(manualPrice) ? manualPrice : (assets[idx].price || avg)
+          };
+        }
+      } else {
+        assets.push({
+          id: Date.now().toString(36),
+          symbol, tv, name, broker, qty, avg, notes,
+          price: !isNaN(manualPrice) ? manualPrice : (avg || 0),
+          status: "ok"
+        });
+      }
+      saveAssets();
+      resetForm();
       renderAll();
-
-      document.getElementById("presetSelect").value = "";
-      document.getElementById("assetSymbol").value = "";
-      document.getElementById("assetTvSymbol").value = "";
-      document.getElementById("assetName").value = "";
-      document.getElementById("assetQty").value = "";
-      document.getElementById("assetAvg").value = "";
-      document.getElementById("assetNotes").value = "";
     });
 
-    function deleteAsset(id) {
+    function startEditAsset(id, ev) {
+      ev.stopPropagation();
+      const a = assets.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById("editingAssetId").value = a.id;
+      document.getElementById("formTitle").textContent = `Modifica ${a.symbol}`;
+      document.getElementById("btnAddAsset").textContent = "Salva Modifiche";
+      document.getElementById("btnCancelEdit").style.display = "block";
+      document.getElementById("assetSymbol").value = a.symbol;
+      document.getElementById("assetTvSymbol").value = a.tv || a.symbol;
+      document.getElementById("assetName").value = a.name;
+      document.getElementById("assetBroker").value = a.broker;
+      document.getElementById("assetQty").value = a.qty;
+      document.getElementById("assetAvg").value = a.avg;
+      document.getElementById("assetPriceManual").value = a.price || "";
+      document.getElementById("assetNotes").value = a.notes || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteAsset(id, ev) {
+      ev.stopPropagation();
       if (!confirm("Rimuovere questo asset?")) return;
       assets = assets.filter(a => a.id !== id);
-      saveState();
+      saveAssets();
       renderAll();
     }
 
-    // Refresh Prices via Twelve Data (fallback Finnhub)
-    document.getElementById("btnRefreshAll").addEventListener("click", async () => {
-      if (!assets.length) return alert("Aggiungi prima almeno un asset.");
-      if (!apiKeys.twelve && !apiKeys.finnhub) {
-        return alert("Inserisci la API key di Twelve Data o Finnhub in ⚙️ Impostazioni.");
+    // Price Fetching with ETF fallback suffixes
+    async function fetchPriceForSymbol(sym) {
+      const candidates = [sym];
+      if (!sym.includes(".") && !sym.includes("/")) {
+        candidates.push(`${sym}.L`, `${sym}.DE`);
+      } else if (sym.endsWith(".L")) {
+        const base = sym.replace(".L", "");
+        candidates.push(base, `${base}.DE`, `${base}.MI`);
       }
 
+      if (apiKeys.twelve) {
+        for (const c of candidates) {
+          try {
+            const r = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(c)}&apikey=${encodeURIComponent(apiKeys.twelve)}`);
+            const d = await r.json();
+            if (d && d.price && !isNaN(parseFloat(d.price))) {
+              return parseFloat(d.price);
+            }
+          } catch {}
+        }
+      }
+      if (apiKeys.finnhub) {
+        for (const c of candidates) {
+          try {
+            const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(c)}&token=${encodeURIComponent(apiKeys.finnhub)}`);
+            const d = await r.json();
+            if (d && d.c && d.c > 0) return parseFloat(d.c);
+          } catch {}
+        }
+      }
+      return null;
+    }
+
+    async function refreshAllPrices(isAuto = false) {
+      if (!assets.length) return;
+      if (!apiKeys.twelve && !apiKeys.finnhub) {
+        if (!isAuto) alert("Inserisci la API key di Twelve Data o Finnhub in ⚙️.");
+        return;
+      }
       const btn = document.getElementById("btnRefreshAll");
       btn.textContent = "Aggiorno...";
-
       for (let a of assets) {
-        try {
-          let newPrice = null;
-          if (apiKeys.twelve) {
-            const r = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(a.symbol)}&apikey=${encodeURIComponent(apiKeys.twelve)}`);
-            const d = await r.json();
-            if (d && d.price && !isNaN(parseFloat(d.price))) newPrice = parseFloat(d.price);
-          }
-          if (newPrice === null && apiKeys.finnhub) {
-            const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(a.symbol)}&token=${encodeURIComponent(apiKeys.finnhub)}`);
-            const d = await r.json();
-            if (d && d.c && d.c > 0) newPrice = parseFloat(d.c);
-          }
-          if (newPrice !== null) a.price = newPrice;
-        } catch (e) { /* keep old price */ }
+        const p = await fetchPriceForSymbol(a.symbol);
+        if (p !== null) {
+          a.price = p;
+          a.status = "ok";
+        } else {
+          a.status = "err";
+        }
       }
-
-      lastUpdate = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-      localStorage.setItem("pwa_last_update", lastUpdate);
-      saveState();
+      const now = new Date();
+      lastUpdate = now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+      localStorage.setItem(STORAGE_LAST_TIME, lastUpdate);
+      localStorage.setItem(STORAGE_LAST_DATE, getTodayStr());
+      saveAssets();
       renderAll();
       btn.textContent = "⟳ Prezzi";
-    });
+    }
 
+    document.getElementById("btnRefreshAll").addEventListener("click", () => refreshAllPrices(false));
+
+    // Render Views
     function renderAll() {
-      document.getElementById("lastUpdateText").textContent = `Ultimo aggiornamento: ${lastUpdate}`;
+      document.getElementById("lastUpdateText").textContent = `Ultimo agg.: ${lastUpdate}`;
       document.getElementById("assetCountText").textContent = `${assets.length} asset`;
 
       let totVal = 0, totCost = 0, etoroVal = 0, trVal = 0;
       assets.forEach(a => {
         const val = (a.price || 0) * (a.qty || 0);
-        const cost = (a.avg || 0) * (a.qty || 0);
         totVal += val;
-        totCost += cost;
+        totCost += (a.avg || 0) * (a.qty || 0);
         if (a.broker === "eToro") etoroVal += val;
         if (a.broker === "Trade Republic") trVal += val;
       });
@@ -642,75 +726,63 @@
       document.getElementById("valEtoro").textContent = etoroVal.toFixed(2);
       document.getElementById("valTR").textContent = trVal.toFixed(2);
 
-      // Dashboard list
+      // Dashboard List (Clickable -> Detail)
       const dash = document.getElementById("dashboardList");
       if (!assets.length) {
-        dash.innerHTML = `<span class="hint">Nessun asset presente. Vai in <strong>Portafoglio</strong> per aggiungerli.</span>`;
+        dash.innerHTML = `<span class="hint">Nessun asset presente. Vai in <strong>Portafoglio</strong> per aggiungerne.</span>`;
       } else {
         dash.innerHTML = assets.map(a => {
           const val = (a.price || 0) * (a.qty || 0);
           const itemPL = ((a.price || 0) - (a.avg || 0)) * (a.qty || 0);
-          return `<div class="search-item" style="cursor:default;">
-            <div>
-              <strong>${a.symbol}</strong> <span class="badge ${a.broker === 'eToro' ? 'badge-etoro' : 'badge-tr'}">${a.broker}</span>
-              <div class="asset-sub">${a.name} • ${a.qty} pz</div>
-            </div>
-            <div style="text-align:right;">
-              <div><strong>${val.toFixed(2)}</strong></div>
-              <div class="${itemPL >= 0 ? 'pos' : 'neg'}" style="font-size:0.78rem;">${itemPL >= 0 ? '+' : ''}${itemPL.toFixed(2)}</div>
+          const errBadge = a.status === "err" ? `<span class="badge badge-err" title="Ticker non trovato da API">⚠ API</span>` : "";
+          return `<div class="asset-row" onclick="openAssetDetail('${a.id}', 'dashboard')">
+            <div class="asset-top">
+              <div>
+                <div class="asset-title">${a.symbol} <span class="badge ${a.broker === 'eToro' ? 'badge-etoro' : 'badge-tr'}">${a.broker}</span> ${errBadge}</div>
+                <div class="asset-sub">${a.name} • ${a.qty} pz @ ${(a.price || 0).toFixed(2)}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:700;">${val.toFixed(2)}</div>
+                <div class="${itemPL >= 0 ? 'pos' : 'neg'}" style="font-size:0.78rem;">${itemPL >= 0 ? '+' : ''}${itemPL.toFixed(2)}</div>
+              </div>
             </div>
           </div>`;
         }).join("");
       }
 
-      // Portfolio list
+      // Portfolio List
       const pList = document.getElementById("portfolioList");
       if (!assets.length) {
         pList.innerHTML = `<span class="hint">Nessun asset salvato.</span>`;
       } else {
         pList.innerHTML = assets.map(a => {
-          const itemPL = ((a.price || 0) - (a.avg || 0)) * (a.qty || 0);
-          return `<div class="asset-item">
+          const errBadge = a.status === "err" ? `<span class="badge badge-err">⚠ Ticker non trovato</span>` : "";
+          return `<div class="asset-row" onclick="openAssetDetail('${a.id}', 'portfolio')">
             <div class="asset-top">
               <div>
                 <div class="asset-title">${a.name} (${a.symbol})</div>
-                <div class="asset-sub">TV: ${a.tv} • Broker: <strong>${a.broker}</strong></div>
+                <div class="asset-sub">TV: ${a.tv || a.symbol} • ${a.qty} pz • PMC ${(a.avg || 0).toFixed(2)}</div>
               </div>
-              <span class="badge ${a.broker === 'eToro' ? 'badge-etoro' : 'badge-tr'}">${a.broker}</span>
+              ${errBadge}
             </div>
-            <div class="asset-metrics">
-              <div><span class="asset-sub">Q.tà</span><br><strong>${a.qty}</strong></div>
-              <div><span class="asset-sub">PMC</span><br><strong>${(a.avg || 0).toFixed(2)}</strong></div>
-              <div><span class="asset-sub">Prezzo / P/L</span><br><strong class="${itemPL >= 0 ? 'pos' : 'neg'}">${(a.price || 0).toFixed(2)}</strong></div>
-            </div>
-            ${a.notes ? `<div class="hint" style="margin-top:8px;">📝 ${a.notes}</div>` : ""}
             <div class="asset-actions">
-              <button class="btn-danger" onclick="deleteAsset('${a.id}')">Elimina</button>
+              <button class="btn btn-secondary btn-sm" onclick="startEditAsset('${a.id}', event)">Modifica</button>
+              <button class="btn-danger" onclick="deleteAsset('${a.id}', event)">Elimina</button>
             </div>
           </div>`;
         }).join("");
       }
 
-      // Sync dropdowns for Charts & News
       const chartSel = document.getElementById("chartAssetSelect");
-      const newsSel = document.getElementById("newsAssetSelect");
-      const currentChart = chartSel.value;
-      const currentNews = newsSel.value;
-
+      const prev = chartSel.value;
       chartSel.innerHTML = assets.length
-        ? assets.map(a => `<option value="${a.tv}">${a.name} (${a.tv})</option>`).join("")
+        ? assets.map(a => `<option value="${a.tv || a.symbol}">${a.name} (${a.tv || a.symbol})</option>`).join("")
         : `<option value="NASDAQ:NVDA">Nvidia (NASDAQ:NVDA)</option>`;
-      if ([...chartSel.options].some(o => o.value === currentChart)) chartSel.value = currentChart;
-
-      newsSel.innerHTML = assets.length
-        ? assets.map(a => `<option value="${a.symbol}">${a.name} (${a.symbol})</option>`).join("")
-        : `<option value="NVDA">Nvidia (NVDA)</option>`;
-      if ([...newsSel.options].some(o => o.value === currentNews)) newsSel.value = currentNews;
+      if ([...chartSel.options].some(o => o.value === prev)) chartSel.value = prev;
     }
 
-    // TradingView Widget
-    function loadTradingView(symbol) {
-      const container = document.getElementById("tvChartContainer");
+    function renderTradingView(containerId, symbol) {
+      const container = document.getElementById(containerId);
       container.innerHTML = "";
       const script = document.createElement("script");
       script.src = "https://s3.tradingview.com/tv.js";
@@ -723,60 +795,93 @@
           theme: "dark",
           style: "1",
           locale: "it",
-          container_id: "tvChartContainer",
+          container_id: containerId,
           studies: ["MASimple@tv-basicstudies", "MAExp@tv-basicstudies"]
         });
       };
       container.appendChild(script);
     }
-    document.getElementById("chartAssetSelect").addEventListener("change", (e) => loadTradingView(e.target.value));
 
-    // Finnhub News & Earnings
-    document.getElementById("btnLoadCompany").addEventListener("click", async () => {
-      const sym = document.getElementById("newsAssetSelect").value;
-      const earningsBox = document.getElementById("earningsBox");
-      const newsList = document.getElementById("newsList");
+    // Open Asset Detail Screen
+    async function openAssetDetail(id, fromTab) {
+      const a = assets.find(x => x.id === id);
+      if (!a) return;
+      previousTab = fromTab || "dashboard";
+
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-detail").classList.add("active");
+      window.scrollTo({ top: 0 });
+
+      const val = (a.price || 0) * (a.qty || 0);
+      const pl = ((a.price || 0) - (a.avg || 0)) * (a.qty || 0);
+      const plPct = (a.avg || 0) > 0 ? (((a.price || 0) - a.avg) / a.avg) * 100 : 0;
+
+      document.getElementById("detailName").textContent = a.name;
+      document.getElementById("detailTickerSub").textContent = `${a.symbol} • TV: ${a.tv || a.symbol}`;
+      const badge = document.getElementById("detailBrokerBadge");
+      badge.textContent = a.broker;
+      badge.className = "badge " + (a.broker === "eToro" ? "badge-etoro" : "badge-tr");
+      document.getElementById("detailPrice").textContent = (a.price || 0).toFixed(2);
+      const plEl = document.getElementById("detailPL");
+      plEl.textContent = `${pl >= 0 ? "+" : ""}${pl.toFixed(2)} (${plPct.toFixed(1)}%)`;
+      plEl.className = pl >= 0 ? "pos" : "neg";
+      document.getElementById("detailQty").textContent = a.qty;
+      document.getElementById("detailAvg").textContent = (a.avg || 0).toFixed(2);
+      document.getElementById("detailVal").textContent = val.toFixed(2);
+      document.getElementById("detailNotes").innerHTML = a.notes ? `📝 <strong>Note:</strong> ${a.notes}` : "";
+
+      renderTradingView("tvDetailContainer", a.tv || a.symbol);
+
+      // Load Finnhub Earnings & News
+      const earnBox = document.getElementById("detailEarnings");
+      const newsBox = document.getElementById("detailNews");
       if (!apiKeys.finnhub) {
-        earningsBox.textContent = "Inserisci la API key di Finnhub in ⚙️ Impostazioni.";
+        earnBox.textContent = "Inserisci la API key di Finnhub in ⚙️ per vedere notizie e trimestrali.";
+        newsBox.innerHTML = "";
         return;
       }
 
-      earningsBox.textContent = "Caricamento in corso...";
-      newsList.innerHTML = "";
-
+      earnBox.textContent = "Caricamento notizie e trimestrali...";
+      newsBox.innerHTML = "";
       const today = new Date();
-      const from = new Date(today.getTime() - 14 * 86400000).toISOString().split("T")[0];
+      const from = new Date(today.getTime() - 21 * 86400000).toISOString().split("T")[0];
       const to = today.toISOString().split("T")[0];
       const future = new Date(today.getTime() + 90 * 86400000).toISOString().split("T")[0];
+      const apiSym = a.symbol.replace(/\.L$|\.DE$|\.RTH$/, "");
 
       try {
         const [nRes, eRes] = await Promise.all([
-          fetch(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(sym)}&from=${from}&to=${to}&token=${encodeURIComponent(apiKeys.finnhub)}`),
-          fetch(`https://finnhub.io/api/v1/calendar/earnings?symbol=${encodeURIComponent(sym)}&from=${to}&to=${future}&token=${encodeURIComponent(apiKeys.finnhub)}`)
+          fetch(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(apiSym)}&from=${from}&to=${to}&token=${encodeURIComponent(apiKeys.finnhub)}`),
+          fetch(`https://finnhub.io/api/v1/calendar/earnings?symbol=${encodeURIComponent(apiSym)}&from=${to}&to=${future}&token=${encodeURIComponent(apiKeys.finnhub)}`)
         ]);
         const news = await nRes.json();
         const earn = await eRes.json();
 
         if (earn && earn.earningsCalendar && earn.earningsCalendar.length) {
           const e0 = earn.earningsCalendar[0];
-          earningsBox.innerHTML = `📅 Prossima trimestrale stimata: <strong>${e0.date}</strong> (EPS stimato: ${e0.epsEstimate ?? "n/d"})`;
+          earnBox.innerHTML = `📅 Prossima trimestrale: <strong>${e0.date}</strong> (EPS stimato: ${e0.epsEstimate ?? "n/d"})`;
         } else {
-          earningsBox.textContent = "Nessuna trimestrale nei prossimi 90 giorni trovata su Finnhub.";
+          earnBox.textContent = "Nessuna trimestrale prevista nei prossimi 90 giorni.";
         }
 
         if (Array.isArray(news) && news.length) {
-          newsList.innerHTML = news.slice(0, 8).map(n => `
+          newsBox.innerHTML = news.slice(0, 10).map(n => `
             <div class="news-item">
               <a href="${n.url}" target="_blank" rel="noopener">${n.headline}</a>
               <div class="news-meta">${n.source} • ${new Date(n.datetime * 1000).toLocaleDateString("it-IT")}</div>
             </div>
           `).join("");
         } else {
-          newsList.innerHTML = `<div class="hint">Nessuna news recente trovata per ${sym}.</div>`;
+          newsBox.innerHTML = `<div class="hint">Nessuna notizia recente per ${apiSym}.</div>`;
         }
-      } catch (err) {
-        earningsBox.textContent = "Errore nel caricamento dati da Finnhub.";
+      } catch {
+        earnBox.textContent = "Errore nel caricamento da Finnhub.";
       }
+    }
+
+    document.getElementById("btnBackFromDetail").addEventListener("click", () => {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.getElementById(`tab-${previousTab}`).classList.add("active");
     });
 
     // Export / Import JSON
@@ -797,9 +902,9 @@
           const parsed = JSON.parse(ev.target.result);
           if (Array.isArray(parsed)) {
             assets = parsed;
-            saveState();
+            saveAssets();
             renderAll();
-            alert("Backup importato con successo!");
+            alert("Backup importato!");
           }
         } catch {
           alert("File JSON non valido.");
@@ -808,7 +913,7 @@
       reader.readAsText(file);
     });
 
-    // Settings Modal
+    // Settings
     const settingsModal = document.getElementById("settingsModal");
     document.getElementById("btnOpenSettings").addEventListener("click", () => {
       document.getElementById("keyTwelve").value = apiKeys.twelve || "";
@@ -821,11 +926,11 @@
         twelve: document.getElementById("keyTwelve").value.trim(),
         finnhub: document.getElementById("keyFinnhub").value.trim()
       };
-      localStorage.setItem(STORAGE_KEY_KEYS, JSON.stringify(apiKeys));
+      localStorage.setItem(STORAGE_KEYS, JSON.stringify(apiKeys));
       settingsModal.classList.remove("open");
     });
 
-    // Navigation Tabs
+    // Bottom Nav
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -833,13 +938,17 @@
         btn.classList.add("active");
         const tab = btn.dataset.tab;
         document.getElementById(`tab-${tab}`).classList.add("active");
-        if (tab === "charts") loadTradingView(document.getElementById("chartAssetSelect").value);
+        if (tab === "charts") renderTradingView("tvGlobalContainer", document.getElementById("chartAssetSelect").value);
       });
     });
+    document.getElementById("chartAssetSelect").addEventListener("change", (e) => renderTradingView("tvGlobalContainer", e.target.value));
 
-    // Init
-    populatePresetDropdown();
+    // Init + Auto-refresh once per day
+    populatePresets();
     renderAll();
+    if (localStorage.getItem(STORAGE_LAST_DATE) !== getTodayStr() && assets.length && (apiKeys.twelve || apiKeys.finnhub)) {
+      refreshAllPrices(true);
+    }
   </script>
 </body>
 </html>
